@@ -415,9 +415,9 @@ body[data-theme="larkspur"] {
 .dev-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 0 calc(var(--s-5) - 12px) 0 var(--s-5); }
 .dev-foot { padding: var(--s-4) var(--s-5) var(--s-5); border-top: 1px solid var(--panel-line); display: flex; flex-direction: column; gap: var(--s-2); }
 .dev-foot .btn-2 { width: 100%; }
-.dev-tab { position: absolute; top: calc((var(--head-h) - var(--s-10)) / 2); left: var(--s-4); z-index: 5; width: var(--s-10); height: var(--s-10); padding: 0; border: 0; border-radius: var(--r-element); background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
-.dev-tab:hover { background: var(--ground-2); color: var(--text); }
-.dev-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; color: var(--text); }
+.dev-tab { position: fixed; left: var(--s-4); bottom: var(--s-4); z-index: 5; height: var(--s-10); padding: 0 var(--s-4) 0 var(--s-3); border: 0; border-radius: var(--r-full); background: var(--ink); color: var(--ink-text); display: inline-flex; align-items: center; gap: var(--s-2); font-weight: var(--w-label); cursor: pointer; box-shadow: 0 4px 16px color-mix(in oklab, var(--text) 22%, transparent); }
+.dev-tab:hover { background: var(--ink-line); }
+.dev-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .dev-tab .ic { width: var(--ic-m); height: var(--ic-m); }
 .dev-tip { position: absolute; left: calc(100% + var(--s-2)); top: 50%; padding: var(--s-1) var(--s-2); border-radius: var(--r-inner); background: var(--text); color: var(--sheet); font-size: var(--fs-sup); line-height: var(--lh-sup); font-weight: var(--w-label); white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-4px, -50%); transition: opacity 120ms ease, transform 160ms var(--ease-out); }
 .dev-tab:hover .dev-tip { opacity: 1; transform: translate(0, -50%); transition-delay: 400ms; }
@@ -487,7 +487,6 @@ body[data-theme="larkspur"] {
 @media (max-width: 1199px) {
   .dev { width: min(var(--panel-w), calc(100% - var(--s-10))); }
   .dev-scrim { display: block; }
-  body:not(.dev-open) .co-head-in { padding-left: calc(var(--s-4) + var(--s-10) + var(--s-2)); }
 }
 
 /* The money card in the form only shows where the summary is folded away */
@@ -498,7 +497,6 @@ body[data-theme="larkspur"] {
 @media (max-width: 999px) {
   .proto-in, .co-head-in { padding-left: var(--s-4); padding-right: var(--s-4); }
   .co-head-in { --head-h: 64px; }
-  .dev-tab { top: var(--s-3); }
   .sumbar { display: grid; grid-template-columns: var(--s-10) 1fr auto; gap: var(--s-3); align-items: center; width: 100%; padding: var(--s-2) var(--s-4); border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--sheet); font-weight: var(--w-label); cursor: pointer; text-align: left; }
   .sumbar-thumb { width: var(--s-10); height: var(--s-10); border-radius: var(--r-inner); background: var(--ground); display: grid; place-items: center; }
   .sumbar-thumb .thumb-art { width: var(--s-8); height: var(--s-8); }
@@ -1368,8 +1366,8 @@ function makeData(orderKey, opts = {}) {
   const S = {
     key: ORDERS[fromHash] ? fromHash : '2',
     cfg: { order: [...DEFAULT_ORDER], on: { apple: true, google: true, paypal: true, card: true, bank: true, klarna: true },
-           paypalIn: 'express', ineligible: 'show', tds: 'bank', device: 'apple', theme: 'northwind', fill: 'filled', data: 'sample', page: 'ready', outcome: 'approve' },
-    panel: window.innerWidth >= 1200,
+           paypalIn: 'express', ineligible: 'show', tds: 'bank', device: 'apple', theme: 'northwind', fill: 'empty', data: 'sample', page: 'ready', outcome: 'approve' },
+    panel: false,
     ship: 'ground', pay: 'card', billingSame: true, apt: false,
     promoOpen: false, promoDraft: '', promoCode: '', promoError: '',
     cscHelp: false, itemsOpen: false, sumOpen: false,
@@ -1454,7 +1452,7 @@ function makeData(orderKey, opts = {}) {
   const PRESETS = { all: ['apple', 'google', 'paypal', 'card', 'bank', 'klarna'], card: ['card'], wallets: ['apple', 'google', 'paypal'], none: [] };
   const presetNow = () => (Object.entries(PRESETS).find(([, ids]) => Object.keys(S.cfg.on).every(k => S.cfg.on[k] === ids.includes(k))) || [''])[0];
   const devPanel = () => {
-    if (!S.panel) return `<button class="dev-tab" type="button" data-act="panel" data-vt="dev-tab" aria-expanded="false" aria-controls="dev" aria-label="Prototype setup">${svg('sliders')}<span class="dev-tip" aria-hidden="true">Prototype setup</span></button>`;
+    if (!S.panel) return `<button class="dev-tab" type="button" data-act="panel" data-vt="dev-tab" aria-expanded="false" aria-controls="dev" >${svg('sliders')}<span>Prototype setup</span></button>`;
     const pl = placement();
     const D = D0();
     const reason = id => !S.cfg.on[id] ? '' : !META[id].devices.includes(S.cfg.device) ? `Not available on ${DEVICE_NAME[S.cfg.device]}`

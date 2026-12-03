@@ -641,8 +641,8 @@
   const S = {
     key: ORDERS[fromHash] ? fromHash : '2',
     cfg: { order: [...DEFAULT_ORDER], on: { apple: true, google: true, paypal: true, card: true, bank: true, klarna: true },
-           paypalIn: 'express', ineligible: 'show', tds: 'bank', device: 'apple', theme: 'northwind', fill: 'filled', data: 'sample', page: 'ready', outcome: 'approve' },
-    panel: window.innerWidth >= 1200,
+           paypalIn: 'express', ineligible: 'show', tds: 'bank', device: 'apple', theme: 'northwind', fill: 'empty', data: 'sample', page: 'ready', outcome: 'approve' },
+    panel: false,
     ship: 'ground', pay: 'card', billingSame: true, apt: false,
     promoOpen: false, promoDraft: '', promoCode: '', promoError: '',
     cscHelp: false, itemsOpen: false, sumOpen: false,
@@ -727,7 +727,7 @@
   const PRESETS = { all: ['apple', 'google', 'paypal', 'card', 'bank', 'klarna'], card: ['card'], wallets: ['apple', 'google', 'paypal'], none: [] };
   const presetNow = () => (Object.entries(PRESETS).find(([, ids]) => Object.keys(S.cfg.on).every(k => S.cfg.on[k] === ids.includes(k))) || [''])[0];
   const devPanel = () => {
-    if (!S.panel) return `<button class="dev-tab" type="button" data-act="panel" data-vt="dev-tab" aria-expanded="false" aria-controls="dev" aria-label="Prototype setup">${svg('sliders')}<span class="dev-tip" aria-hidden="true">Prototype setup</span></button>`;
+    if (!S.panel) return `<button class="dev-tab" type="button" data-act="panel" data-vt="dev-tab" aria-expanded="false" aria-controls="dev" >${svg('sliders')}<span>Prototype setup</span></button>`;
     const pl = placement();
     const D = D0();
     const reason = id => !S.cfg.on[id] ? '' : !META[id].devices.includes(S.cfg.device) ? `Not available on ${DEVICE_NAME[S.cfg.device]}`

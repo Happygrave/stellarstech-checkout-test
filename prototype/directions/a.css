@@ -1,0 +1,16 @@
+/* A · Statement. Crox's precision without its blocks.
+   Face: the order summary reads as a precise statement. Every figure in Geist Mono (the style's
+   decision, so money reads as a ledger column); label ···· amount leaders; the total is the
+   largest figure on the page. Tight geometry: radius 6/4. */
+:root {
+  --font-num: "Geist Mono", ui-monospace, monospace;
+  --r-card: 6px;
+  --r-control: 6px;
+}
+.sum-line .leader { flex: 1; min-width: 24px; border-bottom: 1.5px dotted #a3aab3; transform: translateY(-4px); }
+.sum-line dt { flex: none; }
+.sum-lines { gap: 14px; }
+.total-value { font-weight: 600; letter-spacing: -0.03em; }
+.item-price, .opt-price { font-weight: 500; }
+.side-title { font-size: var(--fs-m); font-weight: 600; letter-spacing: 0; }
+.co-side { padding-top: 56px; }

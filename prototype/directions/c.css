@@ -1,0 +1,25 @@
+/* C · Dark ledger. A's precise light form beside a dark summary column ("partly dark").
+   Face: the money lives on a dark surface (#111), set in light ink, the total the brightest thing;
+   the form stays light for trust and autofill. Geist, tabular figures, tight radius. */
+:root {
+  --dark: #111214;
+  --dark-line: #2a2c30;
+  --dark-text: #f4f5f6;
+  --dark-muted: #a9adb3;   /* 7.9:1 on #111214 */
+  --r-card: 6px;
+  --r-control: 6px;
+}
+.co-side { background: var(--dark); border-left: 0; color: var(--dark-text); }
+.co-side .item-meta, .co-side .sum-line .sub, .co-side .klarna-line, .co-side .facts li, .co-side .cur { color: var(--dark-muted); }
+.co-side .sum-lines, .co-side .sum-total { border-top-color: var(--dark-line); }
+.co-side .thumb { background: #f4f5f6; border-color: var(--dark-line); }
+.co-side .qty { background: var(--dark-text); color: var(--dark); }
+.co-side .link { color: var(--dark-text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #6b7078; }
+.co-side .descriptor { color: var(--dark-text); }
+.co-side :focus-visible { outline-color: var(--dark-text); }
+.total-value { font-weight: 600; }
+.co-head { position: relative; }
+@media (max-width: 999px) {
+  .sumbar { background: var(--dark); color: var(--dark-text); border-bottom: 0; }
+  .sumbar > span:first-child { color: var(--dark-text); }
+}

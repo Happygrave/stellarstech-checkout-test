@@ -1,0 +1,11 @@
+/* B+A: B's secure payment layer with A's statement summary.
+   Text in Instrument Sans; every figure in Geist Mono (one job: money reads as a ledger column);
+   label ···· amount leaders in the summary; the total is the largest figure on the page. */
+:root { --font-num: "Geist Mono", ui-monospace, monospace; --fs-total: 36px; }
+.sum-line dt { flex: none; }
+.sum-line .leader { flex: 1; min-width: 24px; border-bottom: 1.5px dotted #a3aab3; transform: translateY(-4px); }
+.sum-lines { gap: 14px; }
+.total-value { font-weight: 600; letter-spacing: -0.035em; }
+.cur { font-family: inherit; }
+.descriptor { font-family: "Geist Mono", ui-monospace, monospace; font-weight: 500; letter-spacing: 0.01em; }
+.pay .num { font-family: var(--font); }

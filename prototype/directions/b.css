@@ -1,0 +1,29 @@
+/* B · Secure layer. Maze's calm and its idea of visible protection layers, kept light.
+   Face: the payment section is a distinct layer one tone step down, with its own header,
+   an "Encrypted" tag and three specific risk facts. Soft radius on the layer (16/10),
+   tight elsewhere. Instrument Sans throughout, tabular figures. */
+:root {
+  --font: "Instrument Sans", "Inter", system-ui, sans-serif;
+  --font-num: var(--font);
+  --side: #f4f5f6;
+  --layer: #eef1f4;
+  --layer-line: #dde2e8;
+  --r-card: 10px;
+  --r-control: 8px;
+}
+.pay-sec { gap: 0; }
+.layer { background: var(--layer); border: 1px solid var(--layer-line); border-radius: 16px; padding: 20px; }
+.layer-head { margin-bottom: 16px; }
+.layer-tag { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 500; color: var(--text); background: var(--surface); border: 1px solid var(--layer-line); border-radius: 999px; padding: 4px 10px 4px 8px; }
+.layer-tag .ic { width: 14px; height: 14px; }
+.methods { border-color: var(--layer-line); }
+.method.is-selected .method-body { background: var(--surface); }
+.layer-facts { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.layer-facts li { display: flex; gap: 10px; align-items: flex-start; font-size: var(--fs-s); color: var(--muted); }
+.layer-facts .ic { width: 16px; height: 16px; margin-top: 1px; color: var(--text); }
+.pay { border-radius: 12px; }
+.total-value { font-weight: 600; letter-spacing: -0.025em; }
+.descriptor { font-family: var(--font); font-weight: 600; letter-spacing: 0.02em; }
+@media (max-width: 999px) {
+  .layer { padding: 16px; margin: 0 -4px; }
+}

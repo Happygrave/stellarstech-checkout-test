@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout wireframes</title>
+<style>
+:root{--ink:#1d1f23;--muted:#6b7078;--line:#d6d9de;--fill:#eef0f3;--bg:#f7f8fa;--note:#2f6bff}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+.app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+aside{background:#fff;border-right:1px solid var(--line);padding:16px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px}
+aside h2:first-child{margin-top:0}
+.cfg-row{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--fill)}
+.cfg-row label{flex:1;display:flex;gap:6px;align-items:center}
+.cfg-row button{border:1px solid var(--line);background:#fff;border-radius:4px;width:24px;height:24px;cursor:pointer}
+.cfg-row select{font:inherit;font-size:12px}
+aside select.full,aside .presets button{width:100%;font:inherit;padding:6px;margin-bottom:6px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+pre{font-size:11px;background:var(--fill);padding:8px;border-radius:6px;white-space:pre-wrap;max-height:220px;overflow:auto}
+main{padding:24px;display:flex;gap:32px;align-items:flex-start;overflow-x:auto}
+.frame{background:#fff;border:1px solid var(--line);border-radius:8px;flex:none}
+.frame-label{font-size:12px;color:var(--muted);margin:0 0 8px}
+.desk{width:1080px}
+.mob{width:390px}
+.desk .grid{display:grid;grid-template-columns:1fr 400px}
+.desk .form{padding:32px 56px;border-right:1px solid var(--line)}
+.desk .summary{padding:32px;background:var(--fill);position:sticky;top:0}
+.mob .form{padding:16px}
+.mob .summary{display:none}
+.mob .sumbar{display:block}
+.sumbar{display:none;padding:12px 16px;background:var(--fill);border-bottom:1px solid var(--line)}
+.sumbar summary{display:flex;justify-content:space-between;cursor:pointer;list-style:none}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid var(--line)}
+.logo{width:110px;height:24px;background:var(--line);border-radius:4px;display:grid;place-items:center;font-size:11px;color:var(--muted)}
+.sec{margin-bottom:28px}
+.sec h3{font-size:15px;margin:0 0 12px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.box{height:40px;border:1px solid var(--line);border-radius:6px;background:#fff;display:flex;align-items:center;padding:0 10px;color:#a3a8b0}
+.row{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.row3{display:grid;gap:10px;grid-template-columns:2fr 1fr 1fr}
+.express{display:grid;gap:8px}
+.desk .express.n2{grid-template-columns:1fr 1fr}
+.desk .express.n3{grid-template-columns:1fr 1fr 1fr}
+.wallet{height:44px;border-radius:6px;background:#111;color:#fff;display:grid;place-items:center;font-weight:600;font-size:13px}
+.wallet.paypal{background:#ffc43a;color:#111}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:16px 0 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.method{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;overflow:hidden}
+.method.sel{border-color:var(--ink)}
+.mhead{display:flex;gap:10px;align-items:flex-start;padding:12px;cursor:pointer}
+.radio{width:16px;height:16px;border:1.5px solid var(--muted);border-radius:50%;margin-top:2px;flex:none}
+.sel .radio{border:5px solid var(--ink)}
+.mname{font-weight:600}
+.hint{font-size:12px;color:var(--muted)}
+.marks{margin-left:auto;display:flex;gap:4px}
+.mark{width:28px;height:18px;background:var(--fill);border:1px solid var(--line);border-radius:3px}
+.mbody{padding:12px 12px 12px 38px;background:var(--fill);border-top:1px solid var(--line)}
+.mbody .box{background:#fff}
+.thumb{position:relative}
+.qty{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;display:grid;place-items:center}
+.timeline{border-left:2px solid var(--line);margin:4px 0 14px 6px;padding-left:14px;display:grid;gap:12px}
+.tl-row{display:grid;grid-template-columns:0 1fr auto;gap:0;align-items:start;font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ink);position:relative;left:-20px;top:4px}
+.dot.hollow{background:#fff;border:2px solid var(--ink)}
+.legal{font-size:11px;color:var(--muted);background:var(--fill);padding:8px;border-radius:6px;margin-top:8px}
+.more{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;color:var(--muted)}
+.check{display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0 10px}
+.cb{width:16px;height:16px;border:1.5px solid var(--ink);border-radius:3px;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1}
+.cb.on{background:var(--ink);color:#fff}
+.opt{display:flex;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:6px}
+.opt.sel{border-color:var(--ink)}
+.pay{height:48px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600;margin-top:10px}
+.pay.alt{background:#ffb3c7;color:#111}
+.terms{font-size:12px;color:var(--muted);margin-top:8px}
+.empty{padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--muted)}
+.line{display:flex;justify-content:space-between;padding:6px 0}
+.line.total{font-weight:700;font-size:16px;border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
+.item{display:flex;gap:10px;margin-bottom:14px}
+.thumb{width:56px;height:56px;background:var(--line);border-radius:6px;flex:none}
+.promo{color:var(--muted);text-decoration:underline;font-size:13px;margin:6px 0 10px}
+.klarna-msg{font-size:12px;color:var(--muted);text-align:right}
+.foot{padding:16px 24px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.notice{background:#eef4ff;border:1px solid #c9dafc;border-radius:8px;padding:8px 10px;font-size:12px;margin:10px 0}
+.link{font-size:13px;color:#2457c5;margin:4px 0 10px;cursor:pointer}
+.note{font-size:11px;color:var(--note);margin-top:4px}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <h2>Presets</h2>
+  <div class="presets">
+    <button data-preset="all">All 6 methods</button>
+    <button data-preset="card">Card only</button>
+    <button data-preset="small">$12 order: ACH + Klarna</button>
+    <button data-preset="wallets">Wallets only</button>
+  </div>
+  <h2>Methods (order = merchant order)</h2>
+  <div id="cfg"></div>
+  <select id="type" hidden><option value="physical">Physical goods</option></select>
+  <h2>Buyer device</h2>
+  <select id="device" class="full">
+    <option value="apple">iPhone / Mac Safari</option>
+    <option value="android">Android / Chrome</option>
+    <option value="other">Other browser</option>
+  </select>
+  <h2>Form state</h2>
+  <select id="fill" class="full">
+    <option value="empty">Empty (no address yet)</option>
+    <option value="filled" selected>Address entered</option>
+  </select>
+  <h2>Config JSON</h2>
+  <pre id="json"></pre>
+</aside>
+<main>
+  <div><p class="frame-label">Desktop · 1512 frame, shown at 1080</p><div class="frame desk" id="desk"></div></div>
+  <div><p class="frame-label">Mobile · 390</p><div class="frame mob" id="mob"></div></div>
+</main>
+</div>
+<script>
+const META = {
+  apple_pay:{name:'Apple Pay',wallet:true,recurring:true,device:['apple']},
+  google_pay:{name:'Google Pay',wallet:true,recurring:true,device:['apple','android','other']},
+  paypal:{name:'PayPal',wallet:true,recurring:true,device:['apple','android','other'],hint:'Opens PayPal in a secure window'},
+  card:{name:'Card',recurring:true,device:['apple','android','other'],hint:"Your bank may ask you to confirm it's you"},
+  ach:{name:'Bank account (ACH)',recurring:true,device:['apple','android','other'],hint:'Log in to your bank to link it. Clears in 3–5 business days.'},
+  klarna:{name:'Klarna',recurring:false,device:['apple','android','other']}
+};
+const DEFAULT = ['apple_pay','google_pay','paypal','card','ach','klarna'];
+let state = {
+  methods: DEFAULT.map(id=>({id,enabled:true,...(id==='paypal'?{placement:'express'}:{})})),
+  type:'physical', device:'apple', selected:null, fill:'filled'
+};
+const money = n => '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function order(){
+  if(state.type==='subscription') return {items:[{name:'Pro plan · monthly',qty:1,unit:29}],shipping:0,tax:2.39,sub:true};
+  if(state.small) return {items:[{name:'Sticker pack',qty:1,unit:12}],tax:0.99,
+    options:[{name:'USPS Ground Advantage',eta:'Arrives Tue, Dec 8',price:4.99},{name:'UPS 2nd Day Air',eta:'Arrives Mon, Dec 7',price:18}]};
+  const items=[{name:'Example product with some image',qty:2,unit:617}];
+  return {items,tax:101.81,
+    options:[{name:'UPS Ground',eta:'Arrives Wed, Dec 9',price:12},{name:'FedEx Express',eta:'Arrives Mon, Dec 7',price:35}]};
+}
+function totals(o){
+  const sub=o.items.reduce((s,i)=>s+i.qty*i.unit,0);
+  const known=state.fill==='filled';
+  o.shipping=o.options?o.options[0].price:0; o.ship=o.options&&o.options[0];
+  return {sub,known,total:Math.round((sub+(known?o.shipping+o.tax:0))*100)/100};
+}
+function split4(total){ // Klarna: first payment carries the rounding remainder
+  const c=Math.round(total*100), base=Math.floor(c/4), first=c-base*3;
+  return first===base?`4 interest-free payments of ${money(base/100)}`:`${money(first/100)} today, then 3 × ${money(base/100)}, interest-free`;
+}
+
+function available(m){
+  const meta=META[m.id];
+  if(!m.enabled) return false;
+  if(!meta.device.includes(state.device)) return false;
+  if(state.type==='subscription' && !meta.recurring) return false;
+  return true;
+}
+function split(){
+  const av=state.methods.filter(available);
+  const express=av.filter(m=>META[m.id].wallet && (m.id!=='paypal'||m.placement!=='list'));
+  const list=av.filter(m=>!express.includes(m));
+  return {express,list};
+}
+
+function methodBody(id,t){
+  const o=order();
+  switch(id){
+    case 'card': return `<div class="field"><label>Card number</label><div class="box" style="display:flex;justify-content:space-between">1234 1234 1234 1234<span>🔒</span></div></div>
+      <div class="${o.shipping||state.type==='physical'?'row':'row3'}"><div class="field"><label>Expiry</label><div class="box">MM / YY</div></div>
+      <div class="field"><label>Security code <span title="3 digits on the back, 4 on the front for Amex">ⓘ</span></label><div class="box">CVC</div></div>
+      ${state.type==='physical'?'':'<div class="field"><label>ZIP</label><div class="box">ZIP</div></div>'}</div>
+      ${state.type==='physical'?'<div class="note">ZIP taken from the billing address (address check)</div>':''}`;
+    case 'ach': return `<div class="pay" style="background:#fff;color:var(--ink);border:1px solid var(--ink);margin-top:0">Link your bank</div>
+      <div class="terms">or <u>enter account details manually</u> (verified with 2 small deposits)</div>
+      <div class="legal">By paying, you authorize [Merchant] to debit this account for ${money(t.total)}${state.type==='subscription'?' each month':''}… (ACH authorization, required)</div>`;
+    case 'klarna': return `<div class="hint">You'll finish on Klarna. Approval is decided by Klarna.</div>
+      <div class="legal">Klarna disclosure (required wording from Klarna)</div>`;
+    case 'paypal': return `<div class="hint">You'll log in to PayPal in a secure window, then come back here.</div>`;
+    case 'apple_pay': case 'google_pay': return `<div class="hint">Confirm in the ${META[id].name} sheet.</div>`;
+  }
+}
+function hint(id,t){
+  if(id==='klarna') return t.known?`${split4(t.total)}. Finish on Klarna.`:'Pay in 4 interest-free payments. Finish on Klarna.';
+  if(META[id].wallet && id!=='paypal') return 'Confirm in the payment sheet';
+  return META[id].hint;
+}
+function payLabel(id,t,sub){
+  if(id==='klarna') return ['Continue to Klarna','alt'];
+  if(id==='paypal') return ['PayPal button (official)','paypal'];
+  if(id==='ach') return [(sub?'Subscribe · ':'Pay ')+money(t.total)+(sub?'/month':'')+' by bank',''];
+  return [(sub?'Subscribe · '+money(t.total)+'/month':'Pay '+money(t.total)),''];
+}
+
+function addr(k,label){
+  return `<div class="field"><label>${label}</label><div class="box">${k?'512 Congress Ave':'🔍 Start typing your address…'}</div></div>
+    <div class="link">+ Add apartment, suite, etc.</div>
+    ${k?`<div class="row3"><div class="field"><label>City</label><div class="box">Austin</div></div><div class="field"><label>State</label><div class="box">TX ▾</div></div><div class="field"><label>ZIP</label><div class="box">78701</div></div></div>`
+      :`<div class="note">Can't find it? <u>Enter address manually</u> (shows City · State · ZIP)</div>`}`;
+}
+function render(el,mobile){
+  const o=order(), t=totals(o), {express,list}=split();
+  let sel = list.find(m=>m.id===state.selected) ? state.selected : (list.find(m=>m.id==='card')||list[0]||{}).id;
+  state.selected = sel;
+  const visible = list.length>=5 ? list.slice(0,4) : list;
+  const methodsHtml = list.length===0
+    ? `<div class="empty">${express.length?'Choose a way to pay above.':'No payment methods available for this order. (Merchant config error state)'}</div>`
+    : list.length===1
+      ? `<div class="hint" style="margin-bottom:8px">${hint(list[0].id,t)}</div>${methodBody(list[0].id,t)}`
+      : visible.map(m=>`<div class="method ${m.id===sel?'sel':''}" data-pick="${m.id}">
+          <div class="mhead"><span class="radio"></span><div><div class="mname">${META[m.id].name}</div><div class="hint">${hint(m.id,t)}</div></div>
+          <div class="marks">${m.id==='card'?'<span class="mark"></span><span class="mark"></span><span class="mark"></span><span class="hint">+2</span>':'<span class="mark"></span>'}</div></div>
+          ${m.id===sel?`<div class="mbody">${methodBody(m.id,t)}</div>`:''}</div>`).join('')
+        + (list.length>=5?`<div class="more">More ways to pay (${list.length-4})</div>`:'');
+  let [label,cls]=list.length? payLabel(sel,t,o.sub) : ['',''];
+  if(!t.known && /\$/.test(label)) label = label.replace(/(\$[\d,]+\.\d{2})/, '$1 + shipping & tax');
+  const physical = state.type==='physical' && !o.sub;
+  const k = t.known;
+  const timeline = o.sub ? `<div class="timeline">
+      <div class="tl-row"><span class="dot"></span><span><b>Today</b><br><span class="hint">First month</span></span><span>${k?money(t.total):money(t.sub)+' + tax'}</span></div>
+      <div class="tl-row"><span class="dot hollow"></span><span><b>From Jan 3, 2027</b><br><span class="hint">Every month until you cancel</span></span><span>${k?money(t.total):money(t.sub)+' + tax'}</span></div>
+    </div>` : '';
+  const summary = `
+    ${o.items.map(i=>`<div class="item"><div class="thumb"><span class="qty">${i.qty}</span></div><div style="flex:1"><div>${i.name}</div><div class="hint">${i.qty} × ${money(i.unit)}</div></div><div>${money(i.qty*i.unit)}</div></div>`).join('')}
+    ${timeline}
+    ${k&&o.ship?`<div class="notice">Shipping and tax updated for Austin, TX 78701.</div>`:''}
+    <div class="promo">Add promo code</div>
+    <div class="line"><span>Subtotal</span><span>${money(t.sub)}</span></div>
+    ${physical?`<div class="line"><span>Shipping${k&&o.ship?' · '+o.ship.name:''}</span><span${k?'':' class="hint"'}>${k?money(o.shipping):'After address'}</span></div>`:''}
+    <div class="line"><span>${k?'Tax':'Estimated tax'}</span><span${k?'':' class="hint"'}>${k?money(o.tax):'Based on your address'}</span></div>
+    <div class="line total"><span>${o.sub?'Due today':'Total'}</span><span><span class="hint" style="font-weight:400">USD </span>${money(t.total)}${k?'':'<span class="hint" style="font-weight:400"> + shipping & tax</span>'}</span></div>
+    ${list.some(m=>m.id==='klarna')?`<div class="klarna-msg">${k?'or '+split4(t.total)+' with Klarna':'or pay in 4 interest-free payments with Klarna'}</div>`:''}`;
+  el.innerHTML = `
+    <div class="hdr"><div class="logo">Merchant logo</div><span class="hint">← Back to Northwind Supply</span></div>
+    <details class="sumbar"><summary><span>Order summary ▾</span><b>${money(t.total)}</b></summary><div style="padding-top:12px">${summary}</div></details>
+    <div class="grid"><div class="form">
+      ${express.length?`<div class="sec"><div class="hint" style="text-align:center;margin-bottom:8px">Express checkout</div><div class="express n${express.length}">${express.map(m=>`<div class="wallet ${m.id==='paypal'?'paypal':''}">${META[m.id].name}</div>`).join('')}</div>
+        <div class="hint" style="text-align:center;margin-top:8px">Opens a secure payment sheet with your saved address and card. You can skip the form below.</div>
+        ${list.length?'<div class="divider">or pay another way</div>':''}</div>`:''}
+      <div class="sec"><h3>Your information</h3>
+        <div class="row"><div class="field"><label>First name</label><div class="box">${k?'Jane':''}</div></div><div class="field"><label>Last name</label><div class="box">${k?'Cooper':''}</div></div></div>
+        <div class="field"><label>Email · for your receipt</label><div class="box">${k?'jane@example.com':''}</div></div>
+        <div class="field"><label>Phone · for delivery updates</label><div class="box">🇺🇸 +1 &nbsp;${k?'(512) 555-0142':''}</div></div></div>
+      ${physical?`<div class="sec"><h3>Delivery</h3>
+        ${addr(k,'Delivery address')}
+        <h3 style="font-size:13px;margin:14px 0 8px">Shipping option</h3>
+        ${k?o.options.map((op,i)=>`<div class="opt ${i===0?'sel':''}"><span><b>${op.name}</b><br><span class="hint">${op.eta}</span></span><span>${money(op.price)}</span></div>`).join('')
+        :`<div class="empty">Enter your address to see shipping options.</div>`}
+        <div class="check" data-billdiff style="cursor:pointer;margin-top:12px"><span class="cb ${state.billDiff?'':'on'}">${state.billDiff?'':'✓'}</span>Billing address same as delivery</div>
+        ${state.billDiff?addr(false,'Billing address'):''}</div>`:''}
+      ${list.length?`<div class="sec"><h3>Payment</h3>${methodsHtml}</div>`:`<div class="sec">${methodsHtml}</div>`}
+      ${list.length?`<div class="sec">
+        ${o.sub?`<div class="terms">You'll be charged ${k?money(t.total):money(t.sub)+' + tax'} today and every month until you cancel. Cancel anytime in your account.</div>`:''}
+        <div class="pay ${cls}">${label}</div>
+        <div class="terms">Appears on your statement as NORTHWIND*SUPPLY · <u>Refund policy</u> · <u>Terms</u></div></div>`:''}
+    </div><div class="summary">${summary}</div></div>
+    <div class="foot"><u>Refund policy</u> · <u>Shipping policy</u> · <u>Privacy policy</u> · <u>Terms of service</u> · <u>Contact Northwind Supply</u><br>Powered by [Platform]</div>`;
+  el.querySelectorAll('[data-billdiff]').forEach(n=>n.onclick=()=>{state.billDiff=!state.billDiff;renderAll();});
+  el.querySelectorAll('[data-pick]').forEach(n=>n.onclick=()=>{state.selected=n.dataset.pick;renderAll();});
+}
+
+function renderCfg(){
+  const c=document.getElementById('cfg');
+  c.innerHTML=state.methods.map((m,i)=>`<div class="cfg-row">
+    <label><input type="checkbox" ${m.enabled?'checked':''} data-tog="${i}">${META[m.id].name}</label>
+    ${m.id==='paypal'?`<select data-place><option value="express" ${m.placement!=='list'?'selected':''}>express</option><option value="list" ${m.placement==='list'?'selected':''}>list</option></select>`:''}
+    <button data-up="${i}" aria-label="Move up">↑</button><button data-down="${i}" aria-label="Move down">↓</button></div>`).join('');
+  c.querySelectorAll('[data-tog]').forEach(n=>n.onchange=()=>{state.methods[n.dataset.tog].enabled=n.checked;renderAll();});
+  c.querySelectorAll('[data-up]').forEach(n=>n.onclick=()=>move(+n.dataset.up,-1));
+  c.querySelectorAll('[data-down]').forEach(n=>n.onclick=()=>move(+n.dataset.down,1));
+  const p=c.querySelector('[data-place]'); if(p) p.onchange=()=>{state.methods.find(m=>m.id==='paypal').placement=p.value;renderAll();};
+  document.getElementById('json').textContent=JSON.stringify({methods:state.methods,orderType:state.type},null,1);
+}
+function move(i,d){const j=i+d;if(j<0||j>=state.methods.length)return;const a=state.methods;[a[i],a[j]]=[a[j],a[i]];renderAll();}
+function renderAll(){renderCfg();render(document.getElementById('desk'),false);render(document.getElementById('mob'),true);}
+
+document.getElementById('type').onchange=e=>{state.type=e.target.value;renderAll();};
+document.getElementById('device').onchange=e=>{state.device=e.target.value;renderAll();};
+document.getElementById('fill').onchange=e=>{state.fill=e.target.value;renderAll();};
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
+  const p=b.dataset.preset; state.small=false;
+  const on = {all:DEFAULT,card:['card'],small:['ach','klarna'],wallets:['apple_pay','google_pay','paypal']}[p];
+  state.methods.forEach(m=>m.enabled=on.includes(m.id));
+  if(p==='small'){state.small=true;}
+  renderAll();
+});
+renderAll();
+</script>
+</body>
+</html>

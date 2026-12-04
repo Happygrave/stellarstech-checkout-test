@@ -145,7 +145,7 @@ a { color: inherit; }
 .sec { position: relative; padding-top: var(--s-12); }
 .sec:not(.pay-sec)::after { content: ""; position: absolute; left: var(--s-4); top: calc(var(--s-12) + var(--badge) + var(--s-2)); bottom: calc(-1 * var(--s-12) + var(--s-2)); width: 1px; background: var(--line); }
 .sec-head { display: grid; grid-template-columns: var(--badge) 1fr auto; gap: var(--s-4); align-items: center; margin-bottom: var(--s-6); }
-.sec-head h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: var(--w-strong); letter-spacing: -0.025em; }
+.sec-head h2 { font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: var(--w-strong); letter-spacing: -0.025em; }
 .sec-no { width: var(--badge); height: var(--badge); border-radius: var(--r-full); border: 1px solid var(--edge); color: var(--muted); display: grid; place-items: center; font-weight: var(--w-head); background: var(--sheet); position: relative; z-index: 1; } /* edge 3:1, number 6.4:1 */
 .sec-no.is-done { border-color: transparent; background: var(--positive-tint); color: var(--positive); }
 .sec-no.is-done .ic { width: var(--ic-s); height: var(--ic-s); stroke-width: 2.2; }
@@ -217,6 +217,7 @@ input:focus-visible + .radio { outline: 2px solid var(--brand); outline-offset: 
 .method.is-disabled .method-name { color: var(--muted); }
 .method.is-disabled .radio { background: var(--hover); }
 .marks { display: flex; gap: var(--s-1); align-items: center; }
+.marks img { border-radius: 3px; box-shadow: 0 0 0 1px var(--line); }   /* one frame for every network mark, whatever its own artwork */
 .mark { width: 34px; height: 22px; display: block; flex: none; }
 .mark-ic { color: var(--muted); width: var(--ic-l); height: var(--ic-l); }
 .method-body { display: flex; flex-direction: column; gap: var(--s-4); padding: 0 var(--s-4) var(--s-4) var(--s-12); }
@@ -887,3 +888,16 @@ html.vt-reveal::view-transition-old(root) { animation: none; }
 html.vt-reveal::view-transition-new(root) { animation: vt-reveal 560ms cubic-bezier(.4, 0, .2, 1); }
 @keyframes vt-reveal { from { clip-path: circle(0 at var(--vx) var(--vy)); } to { clip-path: circle(var(--vr) at var(--vx) var(--vy)); } }
 .bank-err { margin: 0 0 var(--s-2); }
+
+/* A section the buyer hasn't started: one line under its title, quiet fields, messages kept for screen readers */
+.sec-blank { display: flex; align-items: center; gap: var(--s-2); margin: calc(var(--s-6) * -1 + var(--s-2)) 0 var(--s-5) calc(var(--badge) + var(--s-4)); color: var(--danger); font-weight: var(--w-label); }
+.sec-blank .ic { width: var(--ic-s); height: var(--ic-s); flex: none; }
+.sec.is-blank .field.is-error .control { border-color: var(--edge); box-shadow: none; }
+.sec.is-blank .field.is-error .control:focus-within { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+.sec.is-blank .field .err { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+@media (max-width: 640px) { .sec-blank { margin: calc(var(--s-4) * -1 + var(--s-2)) 0 var(--s-4) 0; } }
+
+/* Setup panel: quick setups share the segmented control's look; an arrow that can't move a row isn't drawn */
+.ds-chips { padding: var(--s-0-5); gap: var(--s-0-5); background: var(--panel-well); border-radius: var(--r-element); }
+.ds-chips button { background: none; border-radius: var(--r-inner); }
+.ds-move button:disabled { visibility: hidden; }

@@ -651,7 +651,6 @@
       </dl>
       ${S.placed ? (D.promo ? `<div class="promo-on"><span class="promo-tag">${svg('tag')}${D.promo.label}</span></div>` : '') : promo}
       ${dueCard(D, false, S.placed ? S.placed.via : S.dialog && S.dialog.type === 'wallet' ? S.dialog.id : S.dialog && S.dialog.type === 'klarna' ? 'klarna' : undefined)}
-      ${!S.placed && D.klarnaOk && S.pay !== 'klarna' && S.list.includes('klarna') ? `<p class="klarna-line">Or pay in 4, interest-free, with ${klarnaMark}</p>` : ''}
       <p class="returns">${svg('return')}<span>Free returns within ${M.returnsDays} days, unused and in original packaging · <a class="link" href="#refunds">Refund policy</a></span></p>`;
   };
 
@@ -662,7 +661,7 @@
     const label = !busy ? null : S.status === 'processing' ? '<span class="spin" aria-hidden="true"></span><span class="sr-only">Processing…</span>'
       : S.status === 'waiting' ? `<span class="spin" aria-hidden="true"></span><span class="sr-only">Waiting for ${S.waitWho || 'your bank'}…</span>`
       : null;
-    const idle = !D.known && S.pay !== 'klarna' ? `${svg(S.pay === 'bank' ? 'bank' : 'lock')}<span>Pay</span>`
+    const idle = !D.known && S.pay !== 'klarna' ? `${svg(S.pay === 'bank' ? 'bank' : 'lock')}<span>Pay <span class="num" data-total>${D.money(D.total)}</span> + shipping & tax</span>`
       : S.pay === 'bank' ? `${svg('bank')}<span>Pay <span class="num" data-total>${D.money(D.total)}</span> by bank</span>`
       : S.pay === 'klarna' ? '<span>Continue to Klarna</span>'
       : `${svg('lock')}<span>Pay <span class="num" data-total>${D.money(D.total)}</span></span>`;
@@ -1342,13 +1341,38 @@
   const errSumHtml = () => {
     const ids = Object.keys(S.errors).filter(id => S.errors[id] && document.getElementById(id) && document.getElementById(id).closest('#checkout'));
     if (!S.showSum || !ids.length) return '';
-    const list = ids.length > 3
-      ? `Start with <a class="link" href="#${ids[0]}" data-fix="${ids[0]}">${labelOf(ids[0])}</a>. Each field says what it needs.`
-      : ids.map(id => `<a class="link" href="#${id}" data-fix="${id}">${labelOf(id)}</a>`).join('<span aria-hidden="true"> · </span>');
-    return `<p class="err-sum-title"><span class="err-sum-ic">${svg('info')}</span><b>${ids.length === 1 ? '1 thing' : ids.length + ' things'} to fix before you pay</b></p>
+    // an untouched section counts once, named by its title; started sections list their fields
+    const items = [], seen = new Set();
+    ids.forEach(id => {
+      const sec = document.getElementById(id).closest('.sec.is-blank');
+      if (!sec) { items.push([id, labelOf(id)]); return; }
+      if (seen.has(sec)) return; seen.add(sec);
+      items.push([id, sec.querySelector('.sec-head h2').textContent.trim()]);
+    });
+    const list = items.length > 3
+      ? `Start with <a class="link" href="#${items[0][0]}" data-fix="${items[0][0]}">${items[0][1]}</a>. Each one says what it needs.`
+      : items.map(([id, l]) => `<a class="link" href="#${id}" data-fix="${id}">${l}</a>`).join('<span aria-hidden="true"> · </span>');
+    const n = items.length;
+    return `<p class="err-sum-title"><span class="err-sum-ic">${svg('info')}</span><b>${n === 1 ? '1 thing' : n + ' things'} to fix before you pay</b></p>
       <p class="err-sum-links">${list}</p>`;
   };
+  // A section the buyer hasn't started yet gets one calm line under its title instead of a red message under every field.
+  // Its fields keep aria-invalid and their messages for screen readers; per-field messages come back once the buyer types in it.
+  const SEC_BLANK = { 's-info': 'Add your name, email and phone', 's-delivery': 'Add the delivery address', 's-pay': 'Add your card details' };
+  const markBlank = () => {
+    document.querySelectorAll('#checkout .sec').forEach(sec => {
+      const key = sec.getAttribute('aria-labelledby');
+      const req = [...sec.querySelectorAll('input[required]')];
+      const blank = !!S.showSum && req.length > 1 && req.every(el => S.errors[el.id] && !el.value.trim());
+      sec.classList.toggle('is-blank', blank);
+      let n = sec.querySelector('.sec-blank');
+      if (!blank) { if (n) n.remove(); return; }
+      if (!n) { n = document.createElement('p'); n.className = 'sec-blank'; sec.querySelector('.sec-head').after(n); }
+      n.innerHTML = `${svg('info')}<span>${SEC_BLANK[key] || 'Fill in this section'}</span>`;
+    });
+  };
   const syncErrSum = () => {
+    markBlank();
     const box = document.getElementById('err-sum'); if (!box) return;
     const html = errSumHtml();
     if (!html) { if (!box.hidden) { box.hidden = true; box.innerHTML = ''; } if (S.showSum && !Object.keys(S.errors).length) S.showSum = false; return; }

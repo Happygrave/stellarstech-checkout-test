@@ -1123,12 +1123,14 @@ function makeData(orderKey, opts = {}) {
       if (twin) {
         paired.add(twin);
         overlay(x, 160, false);
-        twin.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 60, easing: 'ease', fill: 'backwards' });
         if (Math.abs(x.r.height - twin.r.height) > 1) {
-          const keep = twin.el.style.overflow; twin.el.style.overflow = 'visible clip';
-          const h = twin.el.animate([{ height: x.r.height + 'px' }, { height: twin.r.height + 'px' }], { duration: D_MOVE, easing: SMOOTH });
-          h.onfinish = h.oncancel = () => { twin.el.style.overflow = keep; };
-        }
+          // the room opens first; the new block shows only once there is space for all of it, so nothing is ever cut
+          const grows = twin.r.height > x.r.height, dur = span(Math.abs(twin.r.height - x.r.height)) + 60;
+          twin.el.animate([{ height: x.r.height + 'px' }, { height: twin.r.height + 'px' }], { duration: dur, easing: SMOOTH });
+          twin.el.animate(grows
+            ? [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 0, transform: 'translateY(-4px)', offset: .42, easing: EASE }, { opacity: 1, transform: 'none' }]
+            : [{ opacity: 0 }, { opacity: 1 }], { duration: grows ? dur + 80 : 240, easing: grows ? 'linear' : EASE });
+        } else twin.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 60, easing: 'ease', fill: 'backwards' });
         return;
       }
       // in a column: the old block keeps its height, then closes it while fading
@@ -1160,7 +1162,7 @@ function makeData(orderKey, opts = {}) {
           { height: n.r.height + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginTop: cs.marginTop, marginBottom: cs.marginBottom }],
           { duration: span(n.r.height), easing: SMOOTH });
         const dur = span(n.r.height);
-        el.animate([{ opacity: 0, transform: 'translateY(-6px) scale(.985)' }, { opacity: 0, offset: .35 }, { opacity: 1, transform: 'none' }], { duration: dur + 80, easing: EASE });
+        el.animate([{ opacity: 0, transform: 'translateY(-6px) scale(.985)' }, { opacity: 0, transform: 'translateY(-6px) scale(.985)', offset: .42, easing: EASE }, { opacity: 1, transform: 'none' }], { duration: dur + 80, easing: 'linear' });
       } else {
         // the neighbours make room first, then it settles into the slot they left
         el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 180, easing: EASE, fill: 'backwards' });

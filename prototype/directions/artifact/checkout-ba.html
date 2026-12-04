@@ -85,7 +85,9 @@ h1, h2, h3 { text-wrap: balance; }
 ::selection { background: color-mix(in oklab, var(--brand) 22%, transparent); color: var(--text); }
 input, textarea { caret-color: var(--brand); }
 /* text links keep their size but get a finger-sized hit area on touch screens */
-@media (pointer: coarse) { .link-btn, .back, .link { padding-block: 12px; margin-block: -12px; } }
+/* text links keep their line height but take a 24px hit area (WCAG 2.5.8); touch gets 44 */
+.back, .policies a { display: inline-block; padding-block: 2px; margin-block: -2px; }
+@media (pointer: coarse) { .link-btn, .back, .link, .policies a { padding-block: 12px; margin-block: -12px; } }
 fieldset { border: 0; min-width: 0; }
 ul, ol { list-style: none; }
 button, input, select { font: inherit; color: inherit; }
@@ -243,7 +245,7 @@ input:focus-visible + .radio { outline: 2px solid var(--brand); outline-offset: 
 .items { display: flex; flex-direction: column; gap: var(--s-3); }
 .items.is-open { max-height: 304px; overflow-y: auto; scrollbar-gutter: stable; margin-right: calc(-1 * var(--s-3)); padding-right: 0; overscroll-behavior: contain; }
 .item { display: grid; grid-template-columns: var(--thumb) 1fr auto; gap: var(--s-3); align-items: start; }
-.thumb { width: var(--thumb); height: var(--thumb); border-radius: var(--r-inner); background: var(--sheet); border: 1px solid var(--line); display: grid; place-items: center; }
+.thumb { width: var(--thumb); height: var(--thumb); border-radius: var(--r-inner); background: var(--thumb-bg, var(--sheet)); border: 1px solid var(--line); display: grid; place-items: center; }
 .thumb-art { width: var(--s-10); height: var(--s-10); }
 .item-text { display: flex; flex-direction: column; min-width: 0; }
 .item-name { font-weight: var(--w-label); }
@@ -294,7 +296,7 @@ input:focus-visible + .radio { outline: 2px solid var(--brand); outline-offset: 
 .powered .ic { width: var(--ic-s); height: var(--ic-s); }
 
 /* Interactive pieces: text buttons, inline help, errors, promo, billing, confirmation */
-.link-btn { display: inline-flex; align-items: center; gap: var(--s-2); align-self: flex-start; padding: 0; border: 0; background: none; color: var(--brand); font-weight: var(--w-label); cursor: pointer; }
+.link-btn { display: inline-flex; align-items: center; gap: var(--s-2); align-self: flex-start; padding: 2px 0; margin-block: -2px; border: 0; background: none; color: var(--brand); font-weight: var(--w-label); cursor: pointer; }
 .link-btn:hover { text-decoration: underline; text-underline-offset: var(--s-1); }
 .link-btn .ic { width: var(--ic-s); height: var(--ic-s); }
 .btn-2 { height: var(--control-h); padding: 0 var(--s-5); border: 1px solid var(--edge); border-radius: var(--r-element); background: var(--sheet); font-weight: var(--w-head); cursor: pointer; white-space: nowrap; }
@@ -332,6 +334,24 @@ body[data-theme="larkspur"] {
   --ink: #221a1d; --ink-line: #43363a; --ink-text: #f6f1f2; --ink-muted: #c2b3b7;
   --hover: #f6f7f9; --edge: #8a909a; --control: #878e98; --muted: #545b66; --leader: #9ba1ab; --text: #12151b;
   --r-element: 6px; --r-container: 8px; --r-page: 12px;
+}
+
+/* Dark appearance: the same roles, re-mapped. The accent turns light and carries dark text, so it reads both as a fill and as text on the sheet. */
+body[data-mode="dark"] {
+  --ground: #0b1211; --ground-2: #111a19; --sheet: #151e1d; --hover: #1b2625; --thumb-bg: #dfe6e4;
+  --line: #273331; --edge: #6e7c79; --control: #6c7a77; --text: #eaf1ef; --muted: #a2b0ad; --leader: #4c5957;
+  --brand: #63bccd; --brand-hover: #82cbd8; --brand-tint: #14323a; --brand-soft: #63bccd; --on-brand: #04191d;
+  --positive: #5fca91; --positive-tint: #11301f; --danger: #ff8d80; --danger-tint: #2d1714; --danger-line: #5e2b25;
+  --scrim: rgba(0, 0, 0, .62); --scrim-soft: rgba(0, 0, 0, .44);
+  --ink: #0f3238; --ink-line: #24494f; --ink-text: #eef6f5; --ink-muted: #a9c4c0;
+  --wallet-ink: #ffffff; --wallet-on: #000000;
+  color-scheme: dark;
+}
+body[data-theme="larkspur"][data-mode="dark"] {
+  --ground: #111215; --ground-2: #17191d; --sheet: #1a1c20; --hover: #212429;
+  --line: #2c2f35; --edge: #747a85; --control: #717782; --text: #f0f1f3; --muted: #a9aeb8; --leader: #50555e;
+  --brand: #e6a0ac; --brand-hover: #efb8c1; --brand-tint: #3a1e24; --brand-soft: #e6a0ac; --on-brand: #2a0b11;
+  --ink: #2b1d21; --ink-line: #4a363b; --ink-text: #f6f1f2; --ink-muted: #c9b9bd;
 }
 
 /* Express row adapts to 1, 2 or 3 wallets */
@@ -508,7 +528,7 @@ body[data-theme="larkspur"] {
   .proto-in, .co-head-in { padding-left: var(--s-4); padding-right: var(--s-4); }
   .co-head-in { --head-h: 64px; }
   .sumbar { display: grid; grid-template-columns: var(--s-10) 1fr auto; gap: var(--s-3); align-items: center; width: 100%; padding: var(--s-2) var(--s-4); border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--sheet); font-weight: var(--w-label); cursor: pointer; text-align: left; }
-  .sumbar-thumb { width: var(--s-10); height: var(--s-10); border-radius: var(--r-inner); background: var(--ground); display: grid; place-items: center; }
+  .sumbar-thumb { width: var(--s-10); height: var(--s-10); border-radius: var(--r-inner); background: var(--thumb-bg, var(--ground)); display: grid; place-items: center; }
   .sumbar-thumb .thumb-art { width: var(--s-8); height: var(--s-8); }
   .sumbar-label { display: inline-flex; align-items: center; gap: var(--s-1); color: var(--brand); }
   .sumbar .ic { width: var(--ic-s); height: var(--ic-s); }
@@ -629,6 +649,21 @@ body[data-theme="larkspur"] {
    (checkout.js motion): ghosts are the old blocks, kept only while their space closes. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; animation-timing-function: ease; }
 .is-ghost { pointer-events: none; user-select: none; }
+
+/* More contrast on request: quiet text and hairlines step up to the full ink and the 3:1 edge */
+@media (prefers-contrast: more) {
+  body[data-theme][data-mode] { --muted: var(--text); --leader: var(--edge); --line: var(--edge); --control: var(--edge); }
+}
+/* Windows high contrast: states that were shown by fill alone get a system-colour edge */
+@media (forced-colors: active) {
+  .method:has(input:checked), .opt:has(input:checked) { border-color: Highlight; }
+  .ds-seg input:checked + span, .ds-radio:has(input:checked), .ds-chips button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .ds-track, .check .box { forced-color-adjust: none; background: Canvas; border: 1px solid CanvasText; }
+  .ds-knob { forced-color-adjust: none; background: CanvasText; }
+  .ds-switch input:checked + .ds-track, .check input:checked + .box { background: Highlight; border-color: Highlight; color: HighlightText; }
+  .pay, .btn-2, .w-apple, .w-google, .w-paypal { border: 1px solid ButtonText; }
+  .roll.is-rolling { mask-image: none; }
+}
 
 </style>
 <div id="app"></div>
@@ -776,7 +811,7 @@ function makeData(orderKey, opts = {}) {
   // PayPal wordmark as a logo image (brand colours, so it is not body text).
   const paypal = '<img class="pp" alt="" src="data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 74 22"><text x="0" y="17" font-family="Verdana,Arial,sans-serif" font-style="italic" font-weight="700" font-size="19" letter-spacing="-0.6"><tspan fill="#003087">Pay</tspan><tspan fill="#009cde">Pal</tspan></text></svg>') + '">';
   const klarnaMark = '<span class="klarna-badge" role="img" aria-label="Klarna">Klarna.</span>';
-  const apple = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.830-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>';
+  const apple = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.830-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>';
   const gLogo = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg>';
 
   // Product drawings, flat and in one palette (the sample store has no photographs).
@@ -1380,7 +1415,7 @@ function makeData(orderKey, opts = {}) {
   const S = {
     key: ORDERS[fromHash] ? fromHash : '2',
     cfg: { order: [...DEFAULT_ORDER], on: { apple: true, google: true, paypal: true, card: true, bank: true, klarna: true },
-           paypalIn: 'express', ineligible: 'show', tds: 'bank', device: 'apple', theme: 'northwind', fill: 'empty', data: 'sample', page: 'ready', outcome: 'approve' },
+           paypalIn: 'express', ineligible: 'show', tds: 'bank', device: 'apple', theme: 'northwind', mode: 'light', fill: 'empty', data: 'sample', page: 'ready', outcome: 'approve' },
     panel: false,
     ship: 'ground', pay: 'card', billingSame: true, apt: false,
     promoOpen: false, promoDraft: '', promoCode: '', promoError: '',
@@ -1509,7 +1544,7 @@ function makeData(orderKey, opts = {}) {
         ${devGroup('Order', seg('order', 'Test products', PRODUCTS, S.key, 'data-order'), 'Promo code to try: <b>NORTHWIND10</b>')}
         ${devGroup('Payment', radios('outcome', 'Result of the next payment', OUTCOMES, S.cfg.outcome))}
         ${devGroup('Risk', seg('tds', 'Ask for 3-D Secure', TDS, S.cfg.tds), 'The bank confirms it’s the cardholder. Fewer fraud chargebacks, one more step for the buyer.')}
-        ${devGroup('Merchant', `${methods}${seg('theme', 'Theme', THEMES, S.cfg.theme)}`, 'One ordered list. Wallets go to the express row, everything else to the payment list.')}
+        ${devGroup('Merchant', `${methods}${seg('theme', 'Theme', THEMES, S.cfg.theme)}${seg('mode', 'Appearance', { light: 'Light', dark: 'Dark' }, S.cfg.mode)}`, 'One ordered list. Wallets go to the express row, everything else to the payment list.')}
         ${devGroup('Buyer and page', `
           ${seg('device', 'Device', { apple: 'iPhone', android: 'Android', other: 'Windows' }, S.cfg.device)}
           ${seg('fill', 'Form', { filled: 'Filled in', empty: 'Empty' }, S.cfg.fill)}
@@ -1549,7 +1584,7 @@ function makeData(orderKey, opts = {}) {
   let firstRender = true;
   // Every state change goes through render(). The panel and provider windows have their own path.
   function render(focusSel) {
-    const look = S.cfg.page + '|' + S.cfg.theme;
+    const look = S.cfg.page + '|' + S.cfg.theme + '|' + S.cfg.mode;
     if (!firstRender && S.lastLook && look !== S.lastLook) return crossfade(() => paint(focusSel, true));
     paint(focusSel);
   }
@@ -1559,7 +1594,7 @@ function makeData(orderKey, opts = {}) {
     const prevTotal = S.lastTotal, prevStatus = S.lastStatus;
     const instant = S.instant; S.instant = false;
     const before = !firstRender && !instant && !still ? measure() : null;
-    const wasPlaced = !!S.lastPlaced; S.lastPlaced = !!S.placed; S.lastLook = S.cfg.page + '|' + S.cfg.theme;
+    const wasPlaced = !!S.lastPlaced; S.lastPlaced = !!S.placed; S.lastLook = S.cfg.page + '|' + S.cfg.theme + '|' + S.cfg.mode;
     const devScroll = $('.dev-body') ? $('.dev-body').scrollTop : 0;
     const itemsScroll = $('.side .items') ? $('.side .items').scrollTop : 0;
     const prevAmts = $$('.stmt-amt').map(el => el.textContent);
@@ -1571,7 +1606,7 @@ function makeData(orderKey, opts = {}) {
       ? (ae.id ? '#' + ae.id : ae.name && ae.value ? `[name="${ae.name}"][value="${ae.value}"]` : ae.dataset.cfgOn ? `[data-cfg-on="${ae.dataset.cfgOn}"]` : ae.dataset.move ? `[data-move="${ae.dataset.move}"][data-dir="${ae.dataset.dir}"]`: ae.dataset.cfg ? `[data-cfg="${ae.dataset.cfg}"]` : ae.dataset.act ? `[data-act="${ae.dataset.act}"]` : null)
       : null;
 
-    document.body.dataset.theme = S.cfg.theme;
+    document.body.dataset.theme = S.cfg.theme; document.body.dataset.mode = S.cfg.mode;
     document.body.classList.toggle('dev-open', S.panel);
     const D = D0(), m = D.money, M = D.merchant;
     const pl = placement(), defs = METHODS(D);

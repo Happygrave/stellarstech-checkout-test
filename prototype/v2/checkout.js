@@ -40,7 +40,7 @@
   // PayPal wordmark as a logo image (brand colours, so it is not body text).
   const paypal = '<img class="pp" alt="" src="data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 74 22"><text x="0" y="17" font-family="Verdana,Arial,sans-serif" font-style="italic" font-weight="700" font-size="19" letter-spacing="-0.6"><tspan fill="#003087">Pay</tspan><tspan fill="#009cde">Pal</tspan></text></svg>') + '">';
   const klarnaMark = '<span class="klarna-badge" role="img" aria-label="Klarna">Klarna.</span>';
-  const apple = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.830-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>';
+  const apple = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.830-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>';
   const gLogo = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg>';
 
   // Product drawings, flat and in one palette (the sample store has no photographs).
@@ -644,7 +644,7 @@
   const S = {
     key: ORDERS[fromHash] ? fromHash : '2',
     cfg: { order: [...DEFAULT_ORDER], on: { apple: true, google: true, paypal: true, card: true, bank: true, klarna: true },
-           paypalIn: 'express', ineligible: 'show', tds: 'bank', device: 'apple', theme: 'northwind', fill: 'empty', data: 'sample', page: 'ready', outcome: 'approve' },
+           paypalIn: 'express', ineligible: 'show', tds: 'bank', device: 'apple', theme: 'northwind', mode: 'light', fill: 'empty', data: 'sample', page: 'ready', outcome: 'approve' },
     panel: false,
     ship: 'ground', pay: 'card', billingSame: true, apt: false,
     promoOpen: false, promoDraft: '', promoCode: '', promoError: '',
@@ -773,7 +773,7 @@
         ${devGroup('Order', seg('order', 'Test products', PRODUCTS, S.key, 'data-order'), 'Promo code to try: <b>NORTHWIND10</b>')}
         ${devGroup('Payment', radios('outcome', 'Result of the next payment', OUTCOMES, S.cfg.outcome))}
         ${devGroup('Risk', seg('tds', 'Ask for 3-D Secure', TDS, S.cfg.tds), 'The bank confirms it’s the cardholder. Fewer fraud chargebacks, one more step for the buyer.')}
-        ${devGroup('Merchant', `${methods}${seg('theme', 'Theme', THEMES, S.cfg.theme)}`, 'One ordered list. Wallets go to the express row, everything else to the payment list.')}
+        ${devGroup('Merchant', `${methods}${seg('theme', 'Theme', THEMES, S.cfg.theme)}${seg('mode', 'Appearance', { light: 'Light', dark: 'Dark' }, S.cfg.mode)}`, 'One ordered list. Wallets go to the express row, everything else to the payment list.')}
         ${devGroup('Buyer and page', `
           ${seg('device', 'Device', { apple: 'iPhone', android: 'Android', other: 'Windows' }, S.cfg.device)}
           ${seg('fill', 'Form', { filled: 'Filled in', empty: 'Empty' }, S.cfg.fill)}
@@ -813,7 +813,7 @@
   let firstRender = true;
   // Every state change goes through render(). The panel and provider windows have their own path.
   function render(focusSel) {
-    const look = S.cfg.page + '|' + S.cfg.theme;
+    const look = S.cfg.page + '|' + S.cfg.theme + '|' + S.cfg.mode;
     if (!firstRender && S.lastLook && look !== S.lastLook) return crossfade(() => paint(focusSel, true));
     paint(focusSel);
   }
@@ -823,7 +823,7 @@
     const prevTotal = S.lastTotal, prevStatus = S.lastStatus;
     const instant = S.instant; S.instant = false;
     const before = !firstRender && !instant && !still ? measure() : null;
-    const wasPlaced = !!S.lastPlaced; S.lastPlaced = !!S.placed; S.lastLook = S.cfg.page + '|' + S.cfg.theme;
+    const wasPlaced = !!S.lastPlaced; S.lastPlaced = !!S.placed; S.lastLook = S.cfg.page + '|' + S.cfg.theme + '|' + S.cfg.mode;
     const devScroll = $('.dev-body') ? $('.dev-body').scrollTop : 0;
     const itemsScroll = $('.side .items') ? $('.side .items').scrollTop : 0;
     const prevAmts = $$('.stmt-amt').map(el => el.textContent);
@@ -835,7 +835,7 @@
       ? (ae.id ? '#' + ae.id : ae.name && ae.value ? `[name="${ae.name}"][value="${ae.value}"]` : ae.dataset.cfgOn ? `[data-cfg-on="${ae.dataset.cfgOn}"]` : ae.dataset.move ? `[data-move="${ae.dataset.move}"][data-dir="${ae.dataset.dir}"]`: ae.dataset.cfg ? `[data-cfg="${ae.dataset.cfg}"]` : ae.dataset.act ? `[data-act="${ae.dataset.act}"]` : null)
       : null;
 
-    document.body.dataset.theme = S.cfg.theme;
+    document.body.dataset.theme = S.cfg.theme; document.body.dataset.mode = S.cfg.mode;
     document.body.classList.toggle('dev-open', S.panel);
     const D = D0(), m = D.money, M = D.merchant;
     const pl = placement(), defs = METHODS(D);

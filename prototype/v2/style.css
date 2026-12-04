@@ -74,6 +74,13 @@
 html, body { margin: 0; }
 body { background: var(--ground); color: var(--text); font-family: var(--font); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--w-body); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, ul, ol, dl, dd, fieldset { margin: 0; padding: 0; }
+/* browser surfaces carry the palette too */
+body { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
+::selection { background: color-mix(in oklab, var(--brand) 22%, transparent); color: var(--text); }
+input, textarea { caret-color: var(--brand); }
+/* text links keep their size but get a finger-sized hit area on touch screens */
+@media (pointer: coarse) { .link-btn, .back, .link { padding-block: 12px; margin-block: -12px; } }
 fieldset { border: 0; min-width: 0; }
 ul, ol { list-style: none; }
 button, input, select { font: inherit; color: inherit; }
@@ -257,6 +264,7 @@ input:focus-visible + .radio { outline: 2px solid var(--brand); outline-offset: 
 .cur { font-size: var(--fs-sup); line-height: var(--lh-sup); font-weight: var(--w-label); color: var(--ink-muted); margin-left: var(--s-2); }
 .total-value { font-size: var(--fs-d2); line-height: var(--lh-d2); font-weight: var(--w-total); letter-spacing: -0.02em; }
 .due-break { color: var(--ink-muted); text-align: right; }
+@media (max-width: 599px) { .due-break { text-align: left; } }
 .stmt { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--ink-line); }
 .stmt-title { color: var(--ink-muted); margin-bottom: var(--s-2); }
 .stmt-row { display: grid; grid-template-columns: var(--badge) 1fr auto; gap: var(--s-3); align-items: center; }
@@ -412,6 +420,8 @@ body[data-theme="larkspur"] {
 .dev-foot .btn-2 { width: 100%; }
 .dev-tab { position: fixed; left: var(--s-4); bottom: var(--s-4); z-index: 5; height: var(--s-10); padding: 0 var(--s-4) 0 var(--s-3); border: 0; border-radius: var(--r-full); background: var(--ink); color: var(--ink-text); display: inline-flex; align-items: center; gap: var(--s-2); font-weight: var(--w-label); cursor: pointer; box-shadow: 0 4px 16px color-mix(in oklab, var(--text) 22%, transparent); }
 .dev-tab:hover { background: var(--ink-line); }
+.dev-tab.is-tucked { transform: translateY(calc(100% + var(--s-6))); transition: transform 260ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .dev-tab.is-tucked { transform: none; opacity: 0; transition: opacity 150ms ease; } }
 .dev-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .dev-tab .ic { width: var(--ic-m); height: var(--ic-m); }
 .dev-tip { position: absolute; left: calc(100% + var(--s-2)); top: 50%; padding: var(--s-1) var(--s-2); border-radius: var(--r-inner); background: var(--text); color: var(--sheet); font-size: var(--fs-sup); line-height: var(--lh-sup); font-weight: var(--w-label); white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-4px, -50%); transition: opacity 120ms ease, transform 160ms var(--ease-out); }
@@ -509,6 +519,7 @@ body[data-theme="larkspur"] {
   .config-in > *, .cfg-methods li > * { min-width: 0; }
 }
 @media (max-width: 599px) {
+  .co-foot { padding-bottom: calc(var(--s-4) + 56px); }   /* room for the setup button */
   .brand { white-space: nowrap; }
   .secure-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .secure .ic { width: var(--ic-m); height: var(--ic-m); }

@@ -107,6 +107,9 @@
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   let lastPointer = 0;
   document.addEventListener('pointerdown', () => { lastPointer = performance.now(); }, true);
+  // Where the setup button floats over the form (narrow screens), it steps aside while you read down and returns when you scroll back up.
+  let lastY = 0;
+  addEventListener('scroll', () => { const y = scrollY, t = document.querySelector('.dev-tab'); if (t) t.classList.toggle('is-tucked', innerWidth < 1200 && y > lastY + 2 && y > 120); if (Math.abs(y - lastY) > 2) lastY = y; }, { passive: true });
   const byPointer = () => performance.now() - lastPointer < 800;
 
   const anim = (el, frames, o = {}) => {
@@ -678,6 +681,7 @@
     'ach-routing': 'routing number', 'ach-account': 'account number', 'tds-code': 'code' };
   const problem = el => {
     const v = el.value.trim(), id = el.id;
+    if (!v && id === 'zip') return `Enter ${postalWord()}`;   // the narrowest field: keep it on one line
     if (!v) return `Enter your ${id === 'zip' ? postalWord() : id === 'b-zip' ? 'billing ' + postalWord() : id === 'city' ? CO().city.toLowerCase() : LABELS[id] || 'details'}`;
     if (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Check the email: it needs an @ and a domain';
     if ((id === 'zip' || id === 'b-zip') && !CO().postal.re.test(v)) return CO().postal.msg;

@@ -782,7 +782,8 @@
       </div>
       <div class="dev-foot">
         <button class="btn-2" type="button" data-act="clear">Clear the form</button>
-        <p class="ds-note">Empties every field. Products and setup stay. <a class="link" href="DECISIONS.md" target="_blank" rel="noopener">Decision notes</a></p>
+        <p class="ds-note">Empties every field. Products and setup stay.</p>
+        <a class="link dev-case" href="/case/" target="_blank" rel="noopener">Case study: how this was made →</a>
       </div>
     </aside>
     <div class="dev-scrim" data-act="panel" data-vt="dev-scrim" aria-hidden="true"></div>`;
@@ -1048,7 +1049,8 @@
     if (before) {
       const swapped = wasPlaced !== !!S.placed;
       if (swapped && window.scrollY > 0) window.scrollTo(0, 0);   // a new page starts at its top
-      motion(before, swapped ? el => !!el.closest('.sheet') && !el.matches('.sheet') : null, swapped ? '.side-in' : null);
+      const own = S.skipSide; S.skipSide = null;   // the item list animates itself (see 'items')
+      motion(before, swapped ? el => !!el.closest('.sheet') && !el.matches('.sheet') : own ? el => !!el.closest(own) : null, swapped ? '.side-in' : null);
       lift = new Set();
       if (swapped) sheetSwap(before);
     }
@@ -1422,7 +1424,35 @@
     switch (btn.dataset.act) {
       case 'panel': S.panel = !S.panel; render(S.panel ? '.dev-close' : '.dev-tab'); break;
       case 'clear': S.cfg.fill = 'empty'; S.values = {}; S.errors = {}; S.noCapture = true; S.bank = { manual: false, linked: null }; S.apt = false; S.billingSame = true; S.biz = false; S.taxExempt = false; resetFlow(); render('[data-act=clear]'); announce('Form cleared'); break;
-      case 'items': S.itemsOpen = !S.itemsOpen; render(`${sfx ? '.sum-panel' : '.side'} [data-act=items]`); break;
+      case 'items': {
+        // One motion for the whole summary: the list's own height opens or closes and everything below rides
+        // on it, so nothing glides twice. Opening: the rows arrive, then fade in. Closing: the extra rows fade
+        // while the list closes to the first rows, and only then does the page re-render.
+        const box = sfx ? '.sum-panel' : '.side', focus = `${box} [data-act=items]`, list = $(`${box} .items`);
+        if (!list || RM.matches) { S.itemsOpen = !S.itemsOpen; render(focus); break; }
+        list.getAnimations().forEach(a => a.cancel());
+        const h0 = list.offsetHeight, chev = btn.querySelector('.ic');
+        const turn = open => chev && chev.animate([{ transform: `rotate(${open ? 0 : 180}deg)` }, { transform: `rotate(${open ? 180 : 0}deg)` }], { duration: 300, easing: SMOOTH });
+        if (S.itemsOpen) {
+          list.scrollTop = 0;
+          const rows = [...list.children], last = rows[VISIBLE - 1];
+          const h1 = last.getBoundingClientRect().bottom - list.getBoundingClientRect().top;
+          list.style.overflow = 'hidden';
+          rows.slice(VISIBLE).forEach(r => r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: EASE, fill: 'forwards' }));
+          turn(false);
+          const a = list.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: span(h0 - h1), easing: SMOOTH, fill: 'forwards' });
+          a.onfinish = () => { S.itemsOpen = false; S.skipSide = box; S.instant = false; render(focus); };
+        } else {
+          S.itemsOpen = true; S.skipSide = box; render(focus);
+          const l2 = $(`${box} .items`), h1 = l2.offsetHeight;
+          l2.style.overflow = 'hidden';
+          turn(true);
+          const a = l2.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: span(h1 - h0), easing: SMOOTH });
+          a.onfinish = a.oncancel = () => { l2.style.overflow = ''; };
+          [...l2.children].slice(VISIBLE).forEach((r, i) => r.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 0, transform: 'translateY(-6px)', offset: .3, easing: EASE }, { opacity: 1, transform: 'none' }], { duration: span(h1 - h0) + 60, delay: i * 24, easing: 'linear', fill: 'backwards' }));
+        }
+        break;
+      }
       case 'sumbar': S.sumOpen = !S.sumOpen; render('[data-act=sumbar]'); break;
       case 'apt': S.apt = true; render('#apt'); break;
       case 'csc': S.cscHelp = !S.cscHelp; render('[data-act=csc]'); break;
@@ -1512,5 +1542,60 @@
   app.addEventListener('pointerout', e => { const th = e.target.closest('[data-peek]'); if (th && !th.contains(e.relatedTarget)) hidePeek(); });
   addEventListener('scroll', hidePeek, { passive: true, capture: true });
 
+  // ---------- deep links (used by the case study) ----------
+  // #order=4&fill=filled&pay=bank&outcome=decline&theme=larkspur&mode=dark&device=apple opens the checkout in that state;
+  // auto=pay presses Pay once it's drawn; chrome=0 hides the prototype setup button; demo=<name> loops one interaction.
+  const P = new URLSearchParams(location.hash.slice(1));
+  P.forEach((v, k) => { if (k in S.cfg && typeof S.cfg[k] === 'string') S.cfg[k] = v; });
+  if (P.get('pay')) S.pay = P.get('pay');
+  if (P.get('panel') === '1') S.panel = true;
+  if (P.get('chrome') === '0') document.body.classList.add('no-chrome');
+  const DEMO = P.get('demo');
+  if (DEMO && DEMO !== 'errors') S.cfg.fill = 'filled';
+  // Inside a frame (the case study), scrolling and focus move this page only, never the page around it.
+  if (self !== top) {
+    const focus = HTMLElement.prototype.focus;
+    HTMLElement.prototype.focus = function (o) { focus.call(this, Object.assign({}, o, { preventScroll: true })); };
+    Element.prototype.scrollIntoView = function (o) {
+      const opt = typeof o === 'object' && o ? o : {}, b = opt.block || 'start', r = this.getBoundingClientRect();
+      const y = scrollY + r.top - (b === 'center' ? (innerHeight - r.height) / 2 : b === 'end' ? innerHeight - r.height : 0);
+      scrollTo({ top: Math.max(0, y), behavior: opt.behavior || 'auto' });
+    };
+  }
+
   render();
+
+  if (P.get('auto') === 'pay') setTimeout(() => { const b = $('#checkout .pay'); if (b) b.click(); }, 700);
+
+  // Demo loops: one interaction, repeated, paused while the frame is off screen.
+  if (DEMO) {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const idle = async () => { while (document.hidden) await wait(400); };
+    const at = (sel, block = 'center') => { const el = $(sel); if (el) el.scrollIntoView({ block, behavior: 'auto' }); return el; };
+    const loops = {
+      async total() { at('.ship-opts, [name=ship]'); await wait(1200);
+        for (;;) { await idle(); for (const v of ['express', 'ground']) { const r = $(`input[name=ship][value=${v}]`); if (r) r.click(); await wait(2600); } } },
+      async method() { at('.methods', 'start'); await wait(1200);
+        for (;;) { await idle(); for (const v of ['bank', 'klarna', 'card']) { const r = $(`input[name=pay][value=${v}]`); if (r && !r.disabled) { r.click(); at('.methods', 'start'); } await wait(2400); } } },
+      async card() { at('#cc-number'); await wait(900);
+        for (;;) { await idle(); const el = $('#cc-number'); if (!el) return;
+          el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true }));
+          for (const ch of '4242424242424242') { el.value += ch; el.dispatchEvent(new Event('input', { bubbles: true })); await wait(70); }
+          await wait(1600);
+          for (const ch of '378282246310005'.split('').map((c, i, a) => a.slice(0, i + 1).join(''))) { el.value = ch; el.dispatchEvent(new Event('input', { bubbles: true })); await wait(60); }
+          await wait(1800); } },
+      async pay() { await wait(900);
+        for (;;) { await idle(); at('#checkout .pay'); const b = $('#checkout .pay'); if (b) b.click(); await wait(4200);
+          const r = $('[data-act=restart]'); if (r) r.click(); await wait(1400); } },
+      async reveal() { await wait(900);
+        for (;;) { await idle(); const c = $('input[name=billing-same]'); if (!c) return; at('input[name=billing-same]'); c.click(); await wait(2400); } },
+      async errors() { await wait(900);
+        for (;;) { await idle(); scrollTo(0, 0); const b = $('#checkout .pay'); if (b) b.click(); await wait(3600);
+          S.errors = {}; S.showSum = false; S.noCapture = true; render(); scrollTo(0, 0); await wait(1400); } },
+      async sheet() { await wait(900);
+        for (;;) { await idle(); scrollTo(0, 0); const w = $('.wallet'); if (w) w.click(); await wait(2800);
+          const x = $('[data-act=dlg-cancel]'); if (x) x.click(); await wait(1400); } },
+    };
+    if (loops[DEMO]) loops[DEMO]();
+  }
 })();

@@ -776,3 +776,7 @@ body[data-theme="larkspur"][data-mode="dark"] {
 [data-peek] { cursor: zoom-in; transition: border-color 150ms ease; }
 @media (hover: hover) and (pointer: fine) { [data-peek]:hover { border-color: var(--text); } }
 @media (prefers-reduced-motion: reduce) { .peek { transform: none; } }
+
+/* Case-study frames hide the prototype setup button */
+.no-chrome .dev-tab, .no-chrome .dev { display: none !important; }
+.dev-case { margin-top: var(--s-2); font-size: var(--fs-sup); }

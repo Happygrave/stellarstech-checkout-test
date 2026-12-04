@@ -1060,13 +1060,8 @@ body[data-theme="bold"] .pay[aria-disabled="true"]::before { content: ""; positi
 body[data-theme="bold"] .sec-head { position: relative; }
 .sec-sweep { position: absolute; left: 0; right: 0; bottom: calc(var(--s-2) * -1); height: 2px; background: var(--brand); transform-origin: left; pointer-events: none; }
 /* shipping: a small truck by the date; it sits a step forward on the express option */
-.truck { display: inline-flex; vertical-align: -3px; margin-right: var(--s-1-5); color: var(--muted); }
+.truck { display: inline-flex; vertical-align: -3px; margin-left: var(--s-2); color: var(--muted); }
 .truck .ic, .truck svg { width: var(--ic-s); height: var(--ic-s); }
-.truck { position: relative; }
-.opt:has(input:checked) .truck { color: var(--brand); }
-/* express: two speed lines trail the truck while it is the chosen option */
-.opt:has(input[value="express"]:checked) .truck::before { content: ""; position: absolute; right: 100%; top: 50%; width: 7px; height: 5px; margin-right: 1px; transform: translateY(-50%);
-  background: linear-gradient(var(--brand), var(--brand)) 0 0 / 100% 1.5px no-repeat, linear-gradient(var(--brand), var(--brand)) 3px 100% / 4px 1.5px no-repeat; opacity: .7; }
 @media (prefers-reduced-motion: reduce) {
   body[data-theme="bold"] .pay[aria-disabled="true"]::before { animation: none; transform: scaleX(.6); }
   .coin, .sec-sweep { display: none; }

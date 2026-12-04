@@ -1114,7 +1114,7 @@
             ${D.shippingOptions.map(o => `<label class="opt">
               <input type="radio" name="ship" value="${o.id}" ${o.id === D.selectedShipping.id ? 'checked' : ''}>
               <span class="radio" aria-hidden="true"></span>
-              <span class="opt-text"><span class="opt-name">${o.name}</span><span class="opt-meta">${S.cfg.theme === 'bold' ? `<span class="truck" aria-hidden="true">${svg('truck')}</span>` : ''}${o.eta}</span></span>
+              <span class="opt-text"><span class="opt-name">${o.name}</span><span class="opt-meta">${o.eta}${S.cfg.theme === 'bold' ? `<span class="truck" aria-hidden="true">${svg('truck')}</span>` : ''}</span></span>
               <span class="opt-price num">${m(o.cents)}</span>
             </label>`).join('')}
             </div>` : '<p class="empty-box">Enter your delivery address to see shipping options.</p>'}
@@ -1600,7 +1600,7 @@
     if (t.dataset.order) { S.key = t.value; S.itemsOpen = false; resetFlow(); try { history.replaceState(null, '', '#order=' + S.key); } catch (err) {} render(); return; }
     if (t.dataset.cfgOn) { S.cfg.on[t.dataset.cfgOn] = t.checked; resetFlow(); render(); return; }
     if ((t.name === 'ship' || t.name === 'pay') && !byPointer()) S.instant = true;
-    if (t.name === 'ship') { S.ship = t.value; if (S.cfg.theme === 'bold' && !S.instant) fx(() => { const i = document.querySelector(`input[name=ship][value=${t.value}]`); const tr = i && i.closest('.opt').querySelector('.truck'); if (tr) anim(tr, t.value === 'express' ? [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-2px)', opacity: 1, offset: .15 }, { transform: 'translateX(14px)', opacity: 0, offset: .45 }, { transform: 'translateX(-10px)', opacity: 0, offset: .46 }, { transform: 'none', opacity: 1 }] : [{ transform: 'translateX(-8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: t.value === 'express' ? 620 : 380, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }); }); render(`input[name=ship][value=${t.value}]`); }
+    if (t.name === 'ship') { S.ship = t.value; if (S.cfg.theme === 'bold' && !S.instant) fx(() => { const i = document.querySelector(`input[name=ship][value=${t.value}]`); const tr = i && i.closest('.opt').querySelector('.truck'); if (tr) anim(tr, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-3px)', opacity: 1, offset: .12 }, { transform: 'translateX(48px)', opacity: 0, offset: .42 }, { transform: 'translateX(-12px)', opacity: 0, offset: .43 }, { transform: 'translateX(2px)', opacity: 1, offset: .78 }, { transform: 'none', opacity: 1 }], { duration: 640, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }); }); render(`input[name=ship][value=${t.value}]`); }
     else if (t.name === 'pay') { S.pay = t.value; S.alert = null; S.bankErr = false; if (S.cfg.theme === 'bold') fx(() => methodHello(t.value)); render(`input[name=pay][value=${t.value}]`); }
     else if (t.name === 'billing-same') { S.billingSame = t.checked; render('input[name=billing-same]'); }
     else if (t.name === 'biz') { S.biz = t.checked; if (!t.checked) { delete S.errors.company; S.taxExempt = false; } render('input[name=biz]'); }

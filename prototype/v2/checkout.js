@@ -59,12 +59,18 @@
   };
   const thumb = (id, cls = 'thumb') => `<span class="${cls}" aria-hidden="true">${art[id].replace('<svg ', '<svg class="thumb-art" width="40" height="40" ')}</span>`;
 
+  // Typed values go back into the markup on every render: escape them so a quote or < can't break the page.
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  /** Field: label above, one control, optional lead icon and trailing slot; error text is added by showError().
+   *  @param {string} id  input id and name  @param {string} label  visible label (may hold a .help span)
+   *  @param {string} value  current value (escaped here)  @param {{lead?:string, trail?:string, help?:string, attrs?:string}} o */
   const field = (id, label, value, o = {}) => `
     <div class="field">
       <label for="${id}">${label}${o.help ? ` <span class="help">${o.help}</span>` : ''}</label>
       <div class="control ${o.lead ? 'has-lead' : ''}">
         ${o.lead ? svg(o.lead, 'ic lead') : ''}
-        <input id="${id}" name="${id}" value="${value}" ${o.attrs || ''}>
+        <input id="${id}" name="${id}" value="${esc(value)}" ${o.attrs || ''}>
         ${o.trail || ''}
       </div>
     </div>`;
@@ -109,7 +115,7 @@
   document.addEventListener('pointerdown', () => { lastPointer = performance.now(); }, true);
   // Where the setup button floats over the form (narrow screens), it steps aside while you read down and returns when you scroll back up.
   let lastY = 0;
-  addEventListener('scroll', () => { const y = scrollY, t = document.querySelector('.dev-tab'); if (t) t.classList.toggle('is-tucked', innerWidth < 1200 && y > lastY + 2 && y > 120); if (Math.abs(y - lastY) > 2) lastY = y; }, { passive: true });
+  addEventListener('scroll', () => { const y = scrollY, t = document.querySelector('.dev-tab'); if (t) t.classList.toggle('is-tucked', innerWidth >= 600 && innerWidth < 1200 && y > lastY + 2 && y > 120); if (Math.abs(y - lastY) > 2) lastY = y; }, { passive: true });
   const byPointer = () => performance.now() - lastPointer < 800;
 
   const anim = (el, frames, o = {}) => {
@@ -130,7 +136,7 @@
   // Selection controls answer the press they were given. CSS shrinks the control while the pointer
   // is down; after render the fresh control springs back from that size, a tick draws itself, a radio
   // dot grows from its ring and the one it replaced shrinks back to a ring.
-  const PRESSED = 'scale(.86)';
+  const PRESSED = 'scale(.94)';
   const tick = (sel, prev) => {
     const input = $(sel), ind = input && input.nextElementSibling; if (!ind) return;
     if (ind.matches('.box')) {
@@ -232,6 +238,8 @@
 
   // Panel and windows have their own way in and out.
   const isPhone = () => window.innerWidth < 600;
+  const DARK = matchMedia('(prefers-color-scheme: dark)');   // followed when the merchant picks System
+  DARK.addEventListener('change', () => { if (S.cfg.mode === 'system') render(); });
   const buzz = p => { try { if (!RM.matches && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(p); } catch (err) {} };
   const ENTER = {
     dev: el => anim(el, [{ transform: 'translateX(-100%)' }, { transform: 'none' }], { duration: D_MOVE, easing: SMOOTH, motionOnly: true }),
@@ -241,7 +249,7 @@
       anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease' });
       const d = el.querySelector('.dialog');
       if (isPhone()) anim(d, [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 460, easing: SMOOTH, motionOnly: true });
-      else { anim(d, [{ opacity: 0, transform: 'translateY(10px) scale(.96)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }], { duration: 380, easing: SMOOTH }); }
+      else { anim(d, [{ opacity: 0, transform: 'translateY(10px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: SMOOTH }); }
     },
   };
   const EXIT = {
@@ -251,7 +259,7 @@
     'dlg-back': el => {
       const d = el.querySelector('.dialog');
       if (isPhone()) anim(d, [{ transform: d.style.transform || 'none' }, { transform: 'translateY(100%)' }], { duration: d.style.transform ? 240 : 320, easing: d.style.transform ? EASE : SMOOTH, fill: 'forwards' });
-      else anim(d, [{ opacity: 1, transform: 'none', filter: 'blur(0px)' }, { opacity: 0, transform: 'translateY(6px) scale(.97)', filter: 'blur(4px)' }], { duration: 220, easing: EASE, fill: 'forwards' });
+      else anim(d, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(6px) scale(.97)' }], { duration: 220, easing: EASE, fill: 'forwards' });
       return anim(el, [{ opacity: 1 }, { opacity: 0 }], { duration: isPhone() ? 320 : 220, easing: 'ease', fill: 'forwards' });
     },
   };
@@ -420,7 +428,7 @@
   // kind "native" = the provider's own button starts its sheet; kind "platform" = our Pay button.
   const META = {
     apple:  { name: 'Apple Pay',    kind: 'native',   devices: ['apple', 'other'] },   // on Windows: scan a code with an iPhone
-    google: { name: 'Google Pay',   kind: 'native',   devices: ['apple', 'android', 'other'] },
+    google: { name: 'Google Pay',   kind: 'native',   devices: ['android', 'other'] },               // iPhone buyers get Apple Pay
     paypal: { name: 'PayPal',       kind: 'native',   devices: ['apple', 'android', 'other'] },
     card:   { name: 'Card',         kind: 'platform', devices: ['apple', 'android', 'other'] },
     bank:   { name: 'Bank account', kind: 'platform', devices: ['apple', 'android', 'other'] },
@@ -430,6 +438,8 @@
   const DEVICES = { apple: 'iPhone · Safari', android: 'Android · Chrome', other: 'Windows · Chrome' };
   const THEMES = { northwind: 'Northwind Supply', larkspur: 'Larkspur Office' };
   const TDS = { bank: 'Bank decides', over: 'Over $1,000', always: 'Always' };
+  const AVS = { decline: 'Decline', review: 'Hold to review', allow: 'Allow' };
+  const ACH_HOLD = { all: 'Every order', over: 'Over $1,000' };
   const tdsRequired = D => S.cfg.tds === 'always' || (S.cfg.tds === 'over' && D.total > 100000);
   const OUTCOMES = { approve: 'Approved', decline: 'Declined', '3ds': 'Bank asks to verify (3-D Secure)', timeout: 'No answer from the bank', blocked: 'PayPal window blocked' };
 
@@ -473,6 +483,11 @@
   const cardNow = () => { const d = digits(val('cc-number')); const b = brandOf(d); return { d, b, brand: BRAND[b], last4: d.slice(-4) }; };
 
   // ---------- payment method bodies ----------
+  /** Payment method module: the one contract every method fills.
+   *  { name, hint: cost and timing in one line, marks: brand marks (official artwork in production),
+   *    body?: () => html shown when selected, disabled?: true with the reason in hint }
+   *  States: idle · selected · disabled(reason) · processing · failed(reason) · done. Placement (express row or list)
+   *  comes from placement(); the 0 / 1 / 2–3 / 4+ layout rules live in paySection. */
   const METHODS = D => {
     const m = D.money, b = D.buyer, M = D.merchant, c = cardNow();
     const linked = S.bank.linked;
@@ -489,11 +504,11 @@
             <p class="checks-title">When you pay</p>
             <ul>
               <li id="chk-number">${numberCheck()}</li>
-              <li><span class="dot">${svg('shield')}</span><span>Your bank matches the security code and billing ${CO().postal.label} ${S.billingSame ? (val('zip') || b.zip) : (val('b-zip') || 'once you enter it')}</span></li>
+              <li><span class="dot">${svg('shield')}</span><span>Your bank matches the security code and billing ${CO().postal.label} ${esc(S.billingSame ? (val('zip') || b.zip) : (val('b-zip') || 'once you enter it'))}${S.cfg.avs === 'decline' ? '' : S.cfg.avs === 'review' ? '. A mismatch holds the order for a quick review' : ''}</span></li>
               <li><span class="dot">${svg('phone')}</span><span>${tdsRequired(D) ? 'Your bank will ask you to confirm it’s you' : 'Your bank may ask you to confirm in its app'}</span></li>
             </ul>
           </div>` },
-      bank: { name: 'Bank account', hint: 'No fees · ships once the payment clears (3–5 business days)', marks: svg('bank', 'ic mark-ic'),
+      bank: { name: 'Bank account', hint: S.cfg.achHold === 'all' || D.total > 100000 ? 'No fees · ships once the payment clears (3–5 business days)' : 'No fees · ships now, the payment clears in 3–5 business days', marks: svg('bank', 'ic mark-ic'),
         body: () => `
           ${linked ? `
             <div class="linked">
@@ -511,7 +526,7 @@
           : `
             <button class="btn-2 btn-icon" type="button" data-act="bank-link">${svg('bank')}Link your bank</button>
             <button class="link-btn" type="button" data-act="bank-manual">Enter account details instead</button>`}
-          <p class="method-note">By paying, you authorize ${M.name} to debit ${m(D.total)} once from this account on or after ${M.chargeDate}. To cancel, contact ${M.support.email} before it’s processed. We’ll email you a copy of this authorization.</p>` },
+          <p class="method-note">By paying, you authorize ${M.name} to debit ${m(D.total)} once from this account on or after ${M.chargeDate}. If the bank returns the debit, we email you before anything ships. To cancel, contact ${M.support.email} before it’s processed. We’ll email you a copy of this authorization.</p>` },
       klarna: D.klarnaOk
         ? { name: 'Pay in 4', hint: `${m(D.klarna.first)} today, then 3 × ${m(D.klarna.rest)} every 2 weeks, interest-free`, marks: klarnaMark,
             body: () => `<p class="method-note">You’ll finish on Klarna. Subject to approval; late fees may apply. <a class="link" href="#klarna-terms">Klarna’s terms</a></p>` }
@@ -547,11 +562,11 @@
   // What the bank app will show, by method.
   const statement = (D, via) => {
     const m = D.money, M = D.merchant, c = cardNow(), how = via || S.pay;
-    if (how === 'bank') return { title: 'Debited once. In your bank app it will read', name: M.descriptor, meta: S.bank.linked && S.bank.linked.manual ? 'After 2 small deposits verify the account' : 'Pending · clears in 3–5 business days', amt: m(D.total) };
-    if (how === 'klarna') return { title: 'Due today. In your bank app it will read', name: 'KLARNA*' + M.descriptor.split('*')[0], meta: `Then 3 × ${m(D.klarna.rest)} every 2 weeks`, amt: m(D.klarna.first) };
-    if (how === 'paypal') return { title: 'Charged when it ships. In your bank app it will read', name: 'PAYPAL*' + M.descriptor.split('*')[0], meta: 'Pending · PayPal', amt: m(D.total) };
-    if (how === 'apple' || how === 'google') return { title: 'Charged when it ships. In your bank app it will read', name: M.descriptor, meta: `Pending · ${META[how].name}`, amt: m(D.total) };
-    return { title: 'Charged when it ships. In your bank app it will read', name: M.descriptor, meta: c.brand && c.last4.length === 4 ? `Pending · ${c.brand.name === 'American Express' ? 'Amex' : c.brand.name} •• ${c.last4}` : 'Pending · your card', amt: m(D.total) };
+    if (how === 'bank') return { title: 'Debited once, as', name: M.descriptor, meta: S.bank.linked && S.bank.linked.manual ? 'After 2 small deposits verify the account' : 'Pending · clears in 3–5 business days', amt: m(D.total) };
+    if (how === 'klarna') return { title: 'Due today, as', name: 'KLARNA*' + M.descriptor.split('*')[0], meta: `Then 3 × ${m(D.klarna.rest)} every 2 weeks`, amt: m(D.klarna.first) };
+    if (how === 'paypal') return { title: 'Held now, charged when it ships, as', name: 'PAYPAL*' + M.descriptor.split('*')[0], meta: 'Pending · PayPal', amt: m(D.total) };
+    if (how === 'apple' || how === 'google') return { title: 'Held now, charged when it ships, as', name: M.descriptor, meta: `Pending · ${META[how].name}`, amt: m(D.total) };
+    return { title: 'Held now, charged when it ships, as', name: M.descriptor, meta: c.brand && c.last4.length === 4 ? `Pending · ${c.brand.name === 'American Express' ? 'Amex' : c.brand.name} •• ${c.last4}` : 'Pending · your card', amt: m(D.total) };
   };
 
   // The money card: total, how it is built (shown where the summary is folded), and the bank-app line.
@@ -594,7 +609,7 @@
              <div class="field ${S.promoError ? 'is-error' : ''}">
                <label for="promo${sfx}">Promo code</label>
                <div class="promo-row">
-                 <div class="control"><input id="promo${sfx}" data-promo autocomplete="off" value="${S.promoDraft}" ${S.promoError ? `aria-invalid="true" aria-describedby="promo-err${sfx}"` : ''}></div>
+                 <div class="control"><input id="promo${sfx}" data-promo autocomplete="off" value="${esc(S.promoDraft)}" ${S.promoError ? `aria-invalid="true" aria-describedby="promo-err${sfx}"` : ''}></div>
                  <button class="btn-2" type="button" data-act="promo-apply">Apply</button>
                </div>
                ${S.promoError ? `<p class="err" id="promo-err${sfx}">${S.promoError}</p>` : ''}
@@ -646,7 +661,7 @@
   const S = {
     key: ORDERS[fromHash] ? fromHash : '2',
     cfg: { order: [...DEFAULT_ORDER], on: { apple: true, google: true, paypal: true, card: true, bank: true, klarna: true },
-           paypalIn: 'express', ineligible: 'show', tds: 'bank', device: 'apple', theme: 'northwind', mode: 'light', fill: 'empty', data: 'sample', page: 'ready', outcome: 'approve' },
+           paypalIn: 'express', ineligible: 'hide', avs: 'decline', achHold: 'all', tds: 'bank', device: 'apple', theme: 'northwind', mode: 'light', fill: 'empty', data: 'sample', page: 'ready', outcome: 'approve' },
     panel: false,
     ship: 'ground', pay: 'card', billingSame: true, apt: false,
     promoOpen: false, promoDraft: '', promoCode: '', promoError: '',
@@ -672,6 +687,7 @@
   // Which methods show where, by the merchant's one ordered list and the buyer's device.
   const placement = () => {
     const ids = S.cfg.order.filter(id => S.cfg.on[id] && META[id].devices.includes(S.cfg.device));
+    if (S.cfg.order.some(id => S.cfg.on[id]) && !ids.length) ids.push('card');   // never leave the buyer with nothing to pay with
     const express = ids.filter(id => id === 'apple' || id === 'google' || (id === 'paypal' && S.cfg.paypalIn === 'express'));
     return { express, list: ids.filter(id => !express.includes(id)) };
   };
@@ -700,7 +716,7 @@
   // ---------- announcements (outside the re-rendered tree) ----------
   const mkLive = mode => { const el = document.createElement('div'); el.className = 'sr-only'; el.setAttribute('aria-live', mode); el.setAttribute('aria-atomic', 'true'); document.body.appendChild(el); return el; };
   const livePolite = mkLive('polite'), liveUrgent = mkLive('assertive');
-  const announce = (msg, urgent) => { const el = urgent ? liveUrgent : livePolite; clearTimeout(el._t); el.textContent = ''; el._t = setTimeout(() => { el.textContent = msg; }, 60); };
+  const announce = (msg, urgent) => { const el = urgent ? liveUrgent : livePolite; clearTimeout(el._t); clearTimeout(el._c); el.textContent = ''; el._t = setTimeout(() => { el.textContent = msg; el._c = setTimeout(() => { el.textContent = ''; }, 7000); }, 60); };
 
   const D0 = () => makeData(S.key, { ship: S.ship, promo: S.promoCode, theme: S.cfg.theme, worst: S.cfg.data === 'worst', known: addressKnown(), country: S.country, state: S.country === 'US' ? (val('state') || 'Texas') : '' });
 
@@ -733,7 +749,7 @@
   const PRESETS = { all: ['apple', 'google', 'paypal', 'card', 'bank', 'klarna'], card: ['card'], wallets: ['apple', 'google', 'paypal'], none: [] };
   const presetNow = () => (Object.entries(PRESETS).find(([, ids]) => Object.keys(S.cfg.on).every(k => S.cfg.on[k] === ids.includes(k))) || [''])[0];
   const devPanel = () => {
-    if (!S.panel) return `<button class="dev-tab" type="button" data-act="panel" data-vt="dev-tab" aria-expanded="false" aria-controls="dev" >${svg('sliders')}<span>Prototype setup</span></button>`;
+    if (!S.panel) return `<button class="dev-tab" type="button" data-act="panel" data-vt="dev-tab" aria-expanded="false" aria-controls="dev" >${svg('sliders')}<span class="dt-long">Prototype setup</span><span class="dt-short">Setup</span></button>`;
     const pl = placement();
     const D = D0();
     const reason = id => !S.cfg.on[id] ? '' : !META[id].devices.includes(S.cfg.device) ? `Not available on ${DEVICE_NAME[S.cfg.device]}`
@@ -772,10 +788,10 @@
         <button class="dev-close" type="button" data-act="panel" aria-expanded="true" aria-controls="dev" aria-label="Collapse setup">${svg('back')}</button>
       </div>
       <div class="dev-body">
-        ${devGroup('Order', seg('order', 'Test products', PRODUCTS, S.key, 'data-order'), 'Promo code to try: <b>NORTHWIND10</b>')}
+        ${devGroup('Order', seg('order', 'Test products', PRODUCTS, S.key, 'data-order'), `Promo code to try: <b>${S.cfg.theme === 'larkspur' ? 'LARKSPUR10' : 'NORTHWIND10'}</b>`)}
         ${devGroup('Payment', radios('outcome', 'Result of the next payment', OUTCOMES, S.cfg.outcome))}
-        ${devGroup('Risk', seg('tds', 'Ask for 3-D Secure', TDS, S.cfg.tds), 'The bank confirms it’s the cardholder. Fewer fraud chargebacks, one more step for the buyer.')}
-        ${devGroup('Merchant', `${methods}${seg('theme', 'Theme', THEMES, S.cfg.theme)}${seg('mode', 'Appearance', { light: 'Light', dark: 'Dark' }, S.cfg.mode)}`, 'One ordered list. Wallets go to the express row, everything else to the payment list.')}
+        ${devGroup('Risk', `${seg('tds', 'Ask for 3-D Secure', TDS, S.cfg.tds)}${seg('avs', 'ZIP doesn’t match the card', AVS, S.cfg.avs)}${seg('achHold', 'Ship bank payments after they clear', ACH_HOLD, S.cfg.achHold)}`, '3-D Secure moves fraud liability to the bank for one more step. A ZIP mismatch is the strongest stolen-card signal. Waiting for bank payments to clear avoids shipping goods that bounce.')}
+        ${devGroup('Merchant', `${methods}${seg('theme', 'Theme', THEMES, S.cfg.theme)}${seg('mode', 'Appearance', { light: 'Light', dark: 'Dark', system: 'System' }, S.cfg.mode)}`, 'One ordered list. Wallets go to the express row, everything else to the payment list.')}
         ${devGroup('Buyer and page', `
           ${seg('device', 'Device', { apple: 'iPhone', android: 'Android', other: 'Windows' }, S.cfg.device)}
           ${seg('fill', 'Form', { filled: 'Filled in', empty: 'Empty' }, S.cfg.fill)}
@@ -784,7 +800,7 @@
       </div>
       <div class="dev-foot">
         <button class="btn-2" type="button" data-act="clear">Clear the form</button>
-        <p class="ds-note">Empties every field. Products and setup stay.</p>
+        <p class="ds-note">Empties every field. Products and setup stay. <a class="link" href="DECISIONS.md" target="_blank" rel="noopener">Decision notes</a></p>
       </div>
     </aside>
     <div class="dev-scrim" data-act="panel" data-vt="dev-scrim" aria-hidden="true"></div>`;
@@ -802,9 +818,9 @@
 
   const skeleton = () => `
     <div class="skel-wrap" role="status" aria-busy="true"><span class="sr-only">Loading checkout</span>
-      <span class="skel" style="width:40%;height:32px"></span>
-      <span class="skel" style="height:48px"></span>
-      ${[1, 2, 3].map(() => `<span class="skel" style="width:30%;height:28px;margin-top:24px"></span><span class="skel" style="height:48px"></span><span class="skel" style="height:48px"></span>`).join('')}
+      <span class="skel skel-title"></span>
+      <span class="skel skel-field"></span>
+      ${[1, 2, 3].map(() => `<span class="skel skel-head"></span><span class="skel skel-field"></span><span class="skel skel-field"></span>`).join('')}
     </div>`;
 
   const captureValues = () => document.querySelectorAll('#checkout input[id], #checkout select[id]').forEach(el => { if (el.type !== 'radio' && el.type !== 'checkbox' && el.id !== 'country') S.values[el.id] = el.value; });
@@ -837,7 +853,7 @@
       ? (ae.id ? '#' + ae.id : ae.name && ae.value ? `[name="${ae.name}"][value="${ae.value}"]` : ae.dataset.cfgOn ? `[data-cfg-on="${ae.dataset.cfgOn}"]` : ae.dataset.move ? `[data-move="${ae.dataset.move}"][data-dir="${ae.dataset.dir}"]`: ae.dataset.cfg ? `[data-cfg="${ae.dataset.cfg}"]` : ae.dataset.act ? `[data-act="${ae.dataset.act}"]` : null)
       : null;
 
-    document.body.dataset.theme = S.cfg.theme; document.body.dataset.mode = S.cfg.mode;
+    document.body.dataset.theme = S.cfg.theme; document.body.dataset.mode = S.cfg.mode === 'system' ? (DARK.matches ? 'dark' : 'light') : S.cfg.mode;
     document.body.classList.toggle('dev-open', S.panel);
     const D = D0(), m = D.money, M = D.merchant;
     const pl = placement(), defs = METHODS(D);
@@ -932,7 +948,7 @@
             <label for="tel" id="tel-label">Phone <span class="help">for delivery updates</span></label>
             <div class="control tel">
               <span class="dial"><select id="country" aria-label="Country, sets the phone code and the delivery address" autocomplete="country">${Object.entries(COUNTRIES).map(([k, c]) => `<option value="${k}" ${k === S.country ? 'selected' : ''}>${k} ${c.dial}</option>`).join('')}</select>${svg('chevron')}</span>
-              <input id="tel" name="tel" type="tel" value="${val('tel')}" autocomplete="tel-national" required>
+              <input id="tel" name="tel" type="tel" value="${esc(val('tel'))}" autocomplete="tel-national" required>
             </div>
           </div>
         </div>
@@ -987,7 +1003,7 @@
       <button class="sumbar" type="button" data-act="sumbar" aria-expanded="${S.sumOpen}" aria-controls="sum-panel">
         ${thumb(D.items[0].id, 'sumbar-thumb')}
         <span class="sumbar-label">${S.sumOpen ? 'Hide order' : `Your order · ${plural(D.units, 'item')}`} ${svg('chevron')}</span>
-        <span class="sumbar-total num" data-total>${m(D.total)}</span>
+        <span class="sumbar-sum"><span class="sumbar-total num" data-total>${m(D.total)}</span>${D.known ? '' : '<span class="sumbar-more">+ shipping &amp; tax</span>'}</span>
       </button>
       ${S.sumOpen ? `<div class="sum-panel" id="sum-panel">${summary(D, '-m')}</div>` : ''}` : ''}
 
@@ -1008,6 +1024,10 @@
     </div>
     ${dialog}`;
 
+    // While a payment is in flight the order can't change under it: the steps and the promo field rest until it settles.
+    const paying = S.status === 'processing' || S.status === 'waiting' || S.status === 'success';
+    $$('#checkout .sec, .side .promo-form, .sum-panel .promo-form, .side .promo-on, .sum-panel .promo-on, .side [data-act=promo-open], .sum-panel [data-act=promo-open]').forEach(el => { el.inert = paying; });
+    document.body.classList.toggle('is-paying', paying);
     const devBody = $('.dev-body'); if (devBody) devBody.scrollTop = devScroll;   // the panel keeps its place
     const itemsBox = $('.side .items'); if (itemsBox) itemsBox.scrollTop = itemsScroll;
     // restore errors
@@ -1079,11 +1099,12 @@
   function dialogHtml(D) {
     const d = S.dialog, m = D.money;
     const act = (label, a) => d.state === 'busy' ? '<button class="pay is-busy" type="button" aria-disabled="true" aria-busy="true"><span class="spin" aria-hidden="true"></span><span class="sr-only">Processing…</span></button>'
-      : d.state === 'done' ? `<button class="pay is-success" type="button" aria-disabled="true">${svg('check')}<span>Done</span></button>`
+      : d.state === 'done' ? `<button class="pay is-success" type="button" aria-disabled="true">${svg('check')}<span>Approved</span></button>`
       : `<button class="pay" type="button" data-act="${a || 'dlg-approve'}">${label}</button>`;
     const shell = (title, body, actions, note) => `
       <div class="dialog-back" data-vt="dlg-back">
         <div class="dialog" data-vt="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+          <span class="dialog-grab" aria-hidden="true"></span>
           <p class="dialog-kicker">${note}</p>
           <h2 class="dialog-title" id="dlg-title">${title}</h2>
           ${body}
@@ -1119,9 +1140,10 @@
       'Prototype stand-in for the bank-linking window');
     if (d.type === '3ds') {
       const c = cardNow();
+      const program = c.brand && c.brand.name === 'Mastercard' ? 'Mastercard ID Check' : c.brand && c.brand.name === 'American Express' ? 'American Express SafeKey' : c.brand && c.brand.name === 'Discover' ? 'Discover ProtectBuy' : 'Visa Secure';
       return shell('Confirm it’s you',
-        `<p class="dialog-text">Your bank sent a 6-digit code to the phone ending ${digits(val('tel')).slice(-4) || '0142'} for this ${m(D.total)} payment with ${c.brand ? c.brand.name : 'your card'} •• ${c.last4}.</p>
-         <div class="field ${d.error ? 'is-error' : ''}"><label for="tds-code">Code from your bank</label><div class="control"><input id="tds-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" value="${d.code || ''}" ${d.error ? 'aria-invalid="true" aria-describedby="tds-err"' : ''}></div>${d.error ? `<p class="err" id="tds-err">${d.error}</p>` : ''}</div>`,
+        `<div class="issuer-bar"><span>${program}</span><span>Your card issuer’s page</span></div><p class="dialog-text">Your bank sent a 6-digit code to the phone ending ${digits(val('tel')).slice(-4) || '0142'} for this ${m(D.total)} payment with ${c.brand ? c.brand.name : 'your card'} •• ${c.last4}.</p>
+         <div class="field ${d.error ? 'is-error' : ''}"><label for="tds-code">Code from your bank</label><div class="control"><input id="tds-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" value="${esc(d.code)}" ${d.error ? 'aria-invalid="true" aria-describedby="tds-err"' : ''}></div>${d.error ? `<p class="err" id="tds-err">${d.error}</p>` : ''}</div>`,
         `<button class="pay" type="button" data-act="dlg-3ds">Confirm</button><button class="btn-2" type="button" data-act="dlg-cancel">Cancel</button>`,
         'From your bank, not the store');
     }
@@ -1231,7 +1253,7 @@
       if (outcome === 'decline') {
         if (via === 'card') return fail('pay', 'Your bank declined this card.', 'You weren’t charged. Try another card, or pay another way.', [['retry-card', 'Use another card'], ['other-way', 'Pay another way']]);
         if (via === 'bank' && S.bank.linked && S.bank.linked.manual) return fail('pay', 'We couldn’t debit this account.', 'The bank didn’t accept these account details. You weren’t charged. Check the routing and account numbers, or pay another way.', [['bank-unlink', 'Enter them again'], ['other-way', 'Pay another way']]);
-        if (via === 'bank') return fail('pay', 'This account can’t cover the payment.', `Your bank shows less than ${m(D.total)} available. You weren’t charged. Use another account, or pay another way.`, [['bank-unlink', 'Use another account'], ['other-way', 'Pay another way']]);
+        if (via === 'bank') return fail('pay', 'This account can’t cover the payment.', `The balance check when you linked it shows less than ${m(D.total)} available, so we didn’t send the debit. You weren’t charged. Use another account, or pay another way.`, [['bank-unlink', 'Use another account'], ['other-way', 'Pay another way']]);
         if (via === 'klarna') return fail('pay', 'Klarna couldn’t approve this order.', 'You weren’t charged. Try another way to pay.', [['other-way', 'Pay another way']]);
         if (where === 'pay') return fail('pay', `${META[via].name} couldn’t complete the payment.`, 'You weren’t charged. Try another way to pay.', [['other-way', 'Pay another way']]);
         return fail(where, `${META[via].name} couldn’t complete the payment.`, 'You weren’t charged. Try again or fill in your details below.', [['dismiss', 'Dismiss']]);
@@ -1252,6 +1274,7 @@
   const app = document.getElementById('app');
   app.addEventListener('change', e => {
     const t = e.target;
+    if (document.body.classList.contains('is-paying') && t.closest('#checkout')) { if (t.type === 'radio' || t.type === 'checkbox') document.getElementsByName(t.name).forEach(r => { r.checked = r.defaultChecked; }); return; }   // the order can't change under a charge
     if (byPointer() && (t.type === 'checkbox' || t.type === 'radio') && t.nextElementSibling && t.nextElementSibling.matches('.box, .radio')) {
       const prev = t.type === 'radio' ? (app.querySelector(`input[name="${t.name}"][checked]`) || {}).value : null;
       const sel = t.id ? '#' + t.id : t.type === 'checkbox' ? `input[name="${t.name}"]` : `input[name="${t.name}"][value="${t.value}"]`;
@@ -1323,14 +1346,14 @@
   let drag = null;
   app.addEventListener('pointerdown', e => {
     const d = e.target.closest('.dialog');
-    if (!d || !isPhone() || e.button || e.target.closest('input, button, a, select, label')) return;
+    if (!d || !isPhone() || e.button || !e.target.closest('.dialog-grab, .dialog-kicker, .dialog-title')) return;
     const cancel = app.querySelector('[data-act=dlg-cancel]');
     drag = { d, id: e.pointerId, y0: e.clientY, dy: 0, on: false, hist: [[e.timeStamp, e.clientY]], can: !!cancel && !cancel.disabled };
   });
   addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.id) return;
     const dy = e.clientY - drag.y0;
-    if (!drag.on) { if (Math.abs(dy) < 8) return; drag.on = true; try { drag.d.setPointerCapture(e.pointerId); } catch (err) {} drag.d.getAnimations().forEach(a => a.cancel()); }
+    if (!drag.on) { if (Math.abs(dy) < 8) return; drag.on = true; try { drag.d.setPointerCapture(e.pointerId); } catch (err) {} drag.d.getAnimations().forEach(a => { try { a.commitStyles(); } catch (err) {} a.cancel(); }); drag.y0 -= (new DOMMatrix(getComputedStyle(drag.d).transform).m42 || 0); }
     drag.hist.push([e.timeStamp, e.clientY]); if (drag.hist.length > 5) drag.hist.shift();
     drag.dy = dy;
     drag.d.style.transform = `translateY(${dy < 0 || !drag.can ? rubber(dy, drag.d.offsetHeight) : dy}px)`;
@@ -1340,7 +1363,7 @@
     const [t0, y0] = g.hist[0], [t1, y1] = g.hist[g.hist.length - 1], v = (y1 - y0) / Math.max(1, t1 - t0);
     if (g.can && g.dy > 0 && ((v > .5 && g.dy > 60) || g.dy > g.d.offsetHeight * .35)) { app.querySelector('[data-act=dlg-cancel]').click(); return; }
     const from = g.d.style.transform; g.d.style.transform = '';
-    g.d.animate([{ transform: from }, { transform: 'none' }], { duration: 460, easing: SPRING });
+    if (!RM.matches) g.d.animate([{ transform: from }, { transform: 'none' }], { duration: 460, easing: SPRING });
   };
   addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
   app.addEventListener('focusout', e => {

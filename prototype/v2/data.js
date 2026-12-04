@@ -43,7 +43,7 @@ const MERCHANTS = {
 
 function makeData(orderKey, opts = {}) {
   const known = opts.known !== false;                  // is the delivery address in yet?
-  const merchant = { ...MERCHANTS[opts.theme || 'northwind'], platform: 'Stellars', returnsDays: 30, chargeDate: 'Dec 3' };
+  const merchant = { ...MERCHANTS[opts.theme || 'northwind'], platform: 'Stellars', returnsDays: 30, chargeDate: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) };   // the order date
   const worst = !!opts.worst;
   const items = ORDERS[orderKey].map(([id, qty]) => {
     const c = CATALOG[id];
@@ -60,7 +60,7 @@ function makeData(orderKey, opts = {}) {
     { id: 'express', name: 'DHL Express Worldwide', eta: 'Arrives Wed, Dec 9', cents: 7800 },
   ];
   const selectedShipping = shippingOptions.find(o => o.id === opts.ship) || shippingOptions[0];   // cheapest preselected
-  const PROMOS = { NORTHWIND10: { label: 'NORTHWIND10', pct: 10 } };   // sample code
+  const PROMOS = { NORTHWIND10: { label: 'NORTHWIND10', pct: 10 }, LARKSPUR10: { label: 'LARKSPUR10', pct: 10 } };   // sample codes, one per merchant
   const promo = opts.promo ? PROMOS[opts.promo.trim().toUpperCase()] || null : null;
   const st = US_TAX[opts.state] || US_TAX.Texas;        // Austin, TX by default: 8.25%, and Texas taxes delivery too
   const taxRateBp = st.bp, taxShip = st.ship;

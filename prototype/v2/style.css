@@ -47,7 +47,7 @@
   --fs-h1: 24px; --lh-h1: 32px;
   --fs-d3: 29px; --lh-d3: 36px;
   --fs-d2: 35px; --lh-d2: 44px;
-  --w-body: 400; --w-label: 500; --w-head: 600; --w-strong: 700; --w-total: 800;
+  --w-body: 400; --w-label: 500; --w-head: 600; --w-strong: 700; --w-total: 700;
 
   /* space: Astryx 4px steps */
   --s-0-5: 2px; --s-1: 4px; --s-1-5: 6px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px;
@@ -62,6 +62,7 @@
   --page-max: 1136px; --head-h: 72px; --sheet-w: 640px; --side-w: 392px; --panel-w: 304px;
 
   --font: "Manrope", "Inter", system-ui, sans-serif;
+  --font-head: var(--font);
   --font-id: "Geist Mono", "SF Mono", ui-monospace, monospace;
   /* motion */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -77,6 +78,7 @@ h1, h2, h3, p, ul, ol, dl, dd, fieldset { margin: 0; padding: 0; }
 /* browser surfaces carry the palette too */
 body { text-wrap: pretty; }
 h1, h2, h3 { text-wrap: balance; }
+h1, h2, h3, .brand > span { font-family: var(--font-head); }
 ::selection { background: color-mix(in oklab, var(--brand) 22%, transparent); color: var(--text); }
 input, textarea { caret-color: var(--brand); }
 /* text links keep their size but get a finger-sized hit area on touch screens */
@@ -329,6 +331,7 @@ body[data-theme="larkspur"] {
   --ink: #221a1d; --ink-line: #43363a; --ink-text: #f6f1f2; --ink-muted: #c2b3b7;
   --hover: #f6f7f9; --edge: #8a909a; --control: #878e98; --muted: #545b66; --leader: #9ba1ab; --text: #12151b;
   --r-element: 6px; --r-container: 8px; --r-page: 12px;
+  --font: "Figtree", "Inter", system-ui, sans-serif; --font-head: "Fraunces", Georgia, serif;
 }
 
 /* Dark appearance: the same roles, re-mapped. The accent turns light and carries dark text, so it reads both as a fill and as text on the sheet. */
@@ -699,11 +702,44 @@ body[data-theme="larkspur"][data-mode="dark"] {
 
 /* Material: the scrim softens the page behind a window; a phone sheet carries a grabber and owns its vertical drag */
 .dialog-back { backdrop-filter: blur(4px) saturate(120%); -webkit-backdrop-filter: blur(4px) saturate(120%); }
+.dialog-grab { display: none; }
 @media (max-width: 599px) {
-  .dialog { touch-action: none; }
-  .dialog input, .dialog button { touch-action: manipulation; }
-  .dialog::before { content: ""; align-self: center; width: 36px; height: 5px; flex: none; margin: calc(-1 * var(--s-3)) 0 var(--s-1); border-radius: var(--r-full); background: var(--line); }
+  /* the grabber and the title strip own the drag; the rest of the sheet scrolls normally */
+  .dialog-grab { display: block; align-self: center; width: 36px; height: 5px; flex: none; margin: calc(-1 * var(--s-3)) 0 var(--s-1); border-radius: var(--r-full); background: var(--line); box-shadow: 0 0 0 12px transparent; }
+  .dialog-grab, .dialog-kicker, .dialog-title { touch-action: none; }
 }
 @media (prefers-reduced-transparency: reduce) { .dialog-back { backdrop-filter: none; -webkit-backdrop-filter: none; } }
 /* the focus halo spreads out from the ring instead of appearing */
 .control { box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent; }
+
+/* Skeleton blocks take their sizes from the spacing tokens */
+.skel-title { width: 40%; height: var(--s-8); }
+.skel-field { height: var(--control-h); }
+.skel-head { width: 30%; height: var(--s-7); margin-top: var(--s-6); }
+@media (prefers-reduced-motion: reduce) { .skel, .side .skel { background: var(--ground); } .side .skel { background: var(--ground-2); } }
+
+/* Phone order bar: the figure, and what it doesn't include yet */
+.sumbar-sum { display: flex; flex-direction: column; align-items: flex-end; }
+.sumbar-more { font-size: var(--fs-sup); line-height: var(--lh-sup); color: var(--muted); font-weight: var(--w-body); }
+
+/* Setup button: on phones it lives in the header strip, so it never covers the form */
+.dt-short { display: none; }
+@media (max-width: 599px) {
+  .dev-tab { position: absolute; top: var(--s-3); bottom: auto; left: auto; right: calc(var(--s-4) + var(--ic-l) + var(--s-4)); padding: 0 var(--s-3) 0 var(--s-2-5, 10px); box-shadow: none; }
+  .dt-long { display: none; } .dt-short { display: inline; }
+  .dev-tab.is-tucked { transform: none; opacity: 1; }
+}
+
+/* 3-D Secure: the issuer's page, framed inside our sheet */
+.issuer-bar { display: flex; justify-content: space-between; gap: var(--s-3); padding: var(--s-2) var(--s-3); border-radius: var(--r-inner); background: var(--hover); border: 1px solid var(--line); font-size: var(--fs-sup); line-height: var(--lh-sup); color: var(--muted); }
+.issuer-bar span:first-child { color: var(--text); font-weight: var(--w-head); }
+
+/* An option you can't pick doesn't shout: its brand badge rests too */
+.method.is-disabled .klarna-badge { filter: grayscale(1); opacity: .55; }
+
+/* While a payment is in flight the steps rest */
+#checkout .sec { transition: opacity 200ms ease; }
+.is-paying #checkout .sec { opacity: .55; }
+
+/* Brand rule: wallet and PayPal buttons are not restyled on hover beyond their own pressed state */
+@media (hover: hover) and (pointer: fine) { .wallet:hover { transform: none; box-shadow: none; } .w-apple:hover, .w-google:hover, [data-mode="dark"] .w-apple:hover, [data-mode="dark"] .w-google:hover { filter: none; } }

@@ -1000,3 +1000,8 @@ body[data-theme="bold"] .due .stmt-logo { color: #FFC42E; --on-brand: #0A0A0A; }
   body[data-theme="bold"] .due, .fields i { transition: none; }
   .wipe { display: none; }
 }
+/* the bank's 3-D Secure page is not the store's: no display face there */
+body[data-theme="bold"] .dialog h2, body[data-theme="bold"] .dialog .pay { font-family: var(--font); font-stretch: 100%; font-weight: var(--w-strong); letter-spacing: 0; }
+/* errors read pink-red, never the hot-orange of links and buttons (6.6:1 on the dark sheet) */
+body[data-theme="bold"][data-mode="dark"] { --danger: #FF6B81; --danger-tint: #2A1117; --danger-line: #5A2230; }
+body[data-theme="bold"]:not([data-mode="dark"]) { --danger: #B3123A; }

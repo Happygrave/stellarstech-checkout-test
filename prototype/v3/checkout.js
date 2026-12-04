@@ -1269,9 +1269,19 @@
   function printReceipt() {
     if (RM.matches) return;
     const card = $$('.side .due, .placed .due').find(el => el.getBoundingClientRect().width > 0); if (!card) return;
+    // on a phone the card sits below the fold: play the moment when it scrolls into view, not unseen
+    const r = card.getBoundingClientRect();
+    if (r.top > innerHeight || r.bottom < 0) {
+      card.querySelector('.stmt-row').style.opacity = 0;
+      const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); card.querySelector('.stmt-row').style.opacity = ''; playReceipt(card, -350); } }, { threshold: .6 });
+      io.observe(card); return;
+    }
+    playReceipt(card);
+  }
+  function playReceipt(card, d = 0) {
     const row = card.querySelector('.stmt-row'), desc = card.querySelector('.descriptor');
-    if (row) anim(row, [{ clipPath: 'inset(0 0 100% 0)', transform: 'translateY(-8px)' }, { clipPath: 'inset(0)', transform: 'none' }], { duration: 520, delay: 900, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' });
-    if (desc) { const n = desc.textContent.length; anim(desc, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], { duration: n * 34, delay: 1150, easing: `steps(${n}, end)`, fill: 'backwards' }); }
+    if (row) anim(row, [{ clipPath: 'inset(0 0 100% 0)', transform: 'translateY(-8px)' }, { clipPath: 'inset(0)', transform: 'none' }], { duration: 520, delay: 900 + d, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' });
+    if (desc) { const n = desc.textContent.length; anim(desc, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], { duration: n * 34, delay: 1150 + d, easing: `steps(${n}, end)`, fill: 'backwards' }); }
     const w = document.createElement('span'); w.className = 'wipe'; w.setAttribute('aria-hidden', 'true'); w.innerHTML = '<i></i><i></i><i></i><i></i>'; card.appendChild(w);
     [...w.children].forEach((b, i) => anim(b, [{ transform: 'translateX(-101%)' }, { transform: 'translateX(0)', offset: .45 }, { transform: 'translateX(0)', offset: .55 }, { transform: 'translateX(101%)' }], { duration: 1000, delay: 80 + i * 60, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'both' }));
     setTimeout(() => w.parentNode && w.parentNode.removeChild(w), 1500);

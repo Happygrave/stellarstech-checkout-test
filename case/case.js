@@ -17,16 +17,16 @@
   // ---------- 1. stage scrubber ----------
   const STAGES = [
     { url: '../prototype/wireframes/', when: '3 Dec · morning', title: 'Wireframe',
-      text: 'Grey boxes, real rules. The configurator was there from the first hour, so the module contract could be tested before anything had a look.',
+      text: 'Grey boxes with real rules. The merchant configurator was there from the first hour.',
       points: ['Express row, then contact, delivery, payment', 'Toggle, reorder and preset the six methods', 'Placement rules for 0, 1, 2–3 and 4+ methods'] },
     { url: '../prototype/directions/', when: '3 Dec · afternoon', title: 'Three directions',
-      text: 'One approved wireframe, three visual directions on the same data. Only type, surfaces and the summary treatment change.',
+      text: 'Same wireframe and data, three looks. Only type, surfaces and the summary change.',
       points: ['A: a secure, ledger-like layer', 'B: calm surfaces and a quiet hierarchy', 'C: a bolder, branded take', 'B with A’s secure layer won'] },
     { url: '../prototype/directions/ab.html', when: '3 Dec · evening', title: 'Static design',
-      text: 'The merged direction as a static first draft: filled form, card selected, no motion yet. This is where the dark money card first appears.',
+      text: 'The merged direction before motion. The dark money card first appears here.',
       points: ['Dark money card with the statement line', 'Hints that say what happens next', 'Desktop 1512 and phone 390'] },
     { url: LIVE + '#order=4&fill=filled', when: '4 Dec · final', title: 'Live checkout',
-      text: 'Every state, every method and every risk rule, with motion. Open the setup panel to change methods, the order, the outcome of the next payment, the theme or the device.',
+      text: 'Every state, method and risk rule, with motion. Open the setup panel to change any of it.',
       points: ['Approve, decline, 3-D Secure, timeout, blocked window', 'Merchant risk rules and a second brand', 'Dark mode, reduced motion, forced colours'] },
   ];
   const stageFrame = $('#stage .frame'), stageIfr = $('iframe', stageFrame), note = $('.stage-note');

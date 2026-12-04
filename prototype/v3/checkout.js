@@ -441,6 +441,10 @@
     const A = [...from], B = [...to], n = Math.max(A.length, B.length);
     const pa = Array(n - A.length).fill('').concat(A), pb = Array(n - B.length).fill('').concat(B);
     const dir = o.dir ?? 1, gap = o.gap ?? 10;
+    el.textContent = from;   // the page already shows the new amount: measure the old one
+    const r0 = el.getBoundingClientRect(), w0 = r0.width, pr = el.parentElement.getBoundingClientRect(), keep = el.style.cssText;
+    // the digits overflow toward the side the amount is anchored to, so its anchored edge never moves
+    const side = Math.abs(pr.right - r0.right) < 2 ? 'flex-end' : Math.abs(pr.left - r0.left) < 2 ? 'flex-start' : 'center';
     el.textContent = '';
     let k = 0; const cells = [];
     pb.forEach((ch, i) => {
@@ -453,7 +457,11 @@
       now.animate([{ transform: `translateY(${100 * dir}%)` }, { transform: 'none' }], { duration: T.roll, easing: SMOOTH, delay, fill: 'backwards' });
       if (old) { const os = document.createElement('span'); os.className = 'roll-old'; os.setAttribute('aria-hidden', 'true'); os.textContent = old; cell.appendChild(os); os.animate([{ transform: 'none' }, { transform: `translateY(${-100 * dir}%)` }], { duration: T.roll, easing: SMOOTH, delay, fill: 'forwards' }); }
     });
-    setTimeout(() => { if (el.isConnected) el.textContent = to; }, (o.delay || 0) + T.roll + k * gap + 60);
+    // the new amount may be wider or narrower: the width eases across the roll instead of jumping
+    el.style.display = 'inline-flex'; el.style.justifyContent = side; el.style.whiteSpace = 'pre';
+    const w1 = el.getBoundingClientRect().width;
+    if (Math.abs(w1 - w0) > .5) el.animate([{ width: w0 + 'px' }, { width: w1 + 'px' }], { duration: T.roll + k * gap, delay: o.delay || 0, easing: SMOOTH, fill: 'backwards' });
+    setTimeout(() => { if (el.isConnected) { el.textContent = to; el.style.cssText = keep; } }, (o.delay || 0) + T.roll + k * gap + 60);
   };
 
   // ---------- module registry ----------

@@ -92,7 +92,7 @@ button, input, select { font: inherit; color: inherit; }
 a { color: inherit; }
 [hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.num { font-variant-numeric: lining-nums proportional-nums; }   /* money reads as one number; a tabular "1" in Manrope leaves holes */
+.num, [data-total], .stmt-amt, .total-value { font-variant-numeric: lining-nums proportional-nums; font-kerning: none; }   /* money reads as one number (a tabular "1" in Manrope leaves holes); no kerning, so a rolling amount is as wide as a resting one */
 #cc-number, #cc-exp, #cc-csc, #ach-routing, #ach-account { font-variant-numeric: tabular-nums; }   /* digits that are typed hold their places */
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .ic { width: var(--ic-m); height: var(--ic-m); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }

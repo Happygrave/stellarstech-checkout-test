@@ -576,7 +576,7 @@
     const m = D.money, M = D.merchant, extra = D.items.length - VISIBLE;
     const row = (i, hidden) => `
       <li class="item" data-k="i-${i.id}" ${hidden ? 'hidden' : ''}>
-        ${thumb(i.id)}
+        ${thumb(i.id).replace('class="thumb"', `class="thumb" data-peek="${i.id}" data-name="${esc(i.name)}" data-variant="${esc(i.variant)}"`)}
         <div class="item-text"><span class="item-name">${i.name}</span><span class="item-meta">${i.variant}</span>${i.qty > 1 ? `<span class="item-meta num">${i.qty} × ${m(i.unitCents)}</span>` : ''}</div>
         <span class="item-price num">${m(i.qty * i.unitCents)}</span>
       </li>`;
@@ -1485,6 +1485,32 @@
 
   // a changed #order=N in the address picks that sample order, as on load
   addEventListener('hashchange', () => { const k = (location.hash.match(/order=(\w+)/) || [])[1]; if (k && PRODUCTS[k] && k !== S.key && S.status === 'idle') { S.key = k; S.itemsOpen = false; resetFlow(); render(); } });
+
+  // Product preview: hovering a thumbnail shows it larger beside the summary. One floating card, placed
+  // against the viewport so a scrolling item list can't clip it; it waits a beat the first time, then
+  // follows the pointer from item to item instantly, and it never covers the thumbnail itself.
+  const peek = document.createElement('div'); peek.className = 'peek'; peek.setAttribute('aria-hidden', 'true'); document.body.appendChild(peek);
+  let peekOn = null, peekT = 0, peekWarm = false, coolT = 0;
+  const FINE = matchMedia('(hover: hover) and (pointer: fine)');
+  const showPeek = th => {
+    const id = th.dataset.peek, r = th.getBoundingClientRect(), W = 248, H = 296, g = 12;
+    peek.innerHTML = '<span class="peek-art">' + art[id].replace('<svg ', '<svg class="thumb-art" ') + '</span><span class="peek-name">' + th.dataset.name + '</span><span class="peek-meta">' + th.dataset.variant + '</span>';
+    peek.style.setProperty('--thumb-bg', getComputedStyle(th).backgroundColor);
+    const left = r.left - W - g >= 8 ? r.left - W - g : Math.min(r.right + g, innerWidth - W - 8);
+    const top = Math.max(8, Math.min(r.top + r.height / 2 - H / 2, innerHeight - H - 8));
+    peek.style.left = left + 'px'; peek.style.top = top + 'px';
+    peek.style.transformOrigin = (left < r.left ? '100%' : '0%') + ' ' + (r.top + r.height / 2 - top) + 'px';
+    peek.classList.toggle('is-instant', peekWarm); peek.classList.add('is-on'); peekWarm = true; clearTimeout(coolT);
+  };
+  const hidePeek = () => { clearTimeout(peekT); peekOn = null; peek.classList.remove('is-on', 'is-instant'); coolT = setTimeout(() => { peekWarm = false; }, 300); };
+  app.addEventListener('pointerover', e => {
+    if (!FINE.matches) return;
+    const th = e.target.closest('[data-peek]'); if (!th || th === peekOn) return;
+    peekOn = th; clearTimeout(peekT);
+    if (peekWarm) showPeek(th); else peekT = setTimeout(() => { if (peekOn === th) showPeek(th); }, 220);
+  });
+  app.addEventListener('pointerout', e => { const th = e.target.closest('[data-peek]'); if (th && !th.contains(e.relatedTarget)) hidePeek(); });
+  addEventListener('scroll', hidePeek, { passive: true, capture: true });
 
   render();
 })();

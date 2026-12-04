@@ -770,6 +770,18 @@ body[data-theme="larkspur"][data-mode="dark"] {
 .biz-fields { display: flex; flex-direction: column; gap: var(--s-4); margin-top: var(--s-4); }
 @media (prefers-reduced-motion: reduce) { .wallet:hover { transform: none; } }
 
+/* Product preview on hover: a larger look at the item, scaling out from its thumbnail */
+.peek { position: fixed; z-index: 50; width: 248px; display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-3); border-radius: var(--r-container); background: var(--sheet); border: 1px solid var(--line); box-shadow: 0 2px 4px color-mix(in oklab, var(--text) 8%, transparent), 0 18px 40px -16px var(--scrim); pointer-events: none; opacity: 0; transform: scale(.92); transition: opacity 140ms ease, transform 180ms var(--ease-out); }
+.peek.is-on { opacity: 1; transform: none; transition-duration: 180ms, 260ms; }
+.peek.is-instant { transition: none; }
+.peek-art { display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--r-inner); background: var(--thumb-bg, var(--ground)); margin-bottom: var(--s-2); }
+.peek-art .thumb-art { width: 70%; height: 70%; }
+.peek-name { font-weight: var(--w-head); }
+.peek-meta { color: var(--muted); font-size: var(--fs-sup); line-height: var(--lh-sup); }
+[data-peek] { cursor: zoom-in; transition: border-color 150ms ease; }
+@media (hover: hover) and (pointer: fine) { [data-peek]:hover { border-color: var(--text); } }
+@media (prefers-reduced-motion: reduce) { .peek { transform: none; } }
+
 </style>
 <div id="app"></div>
 <script>
@@ -1515,7 +1527,7 @@ const expProblem = (v, now = new Date()) => {
     const m = D.money, M = D.merchant, extra = D.items.length - VISIBLE;
     const row = (i, hidden) => `
       <li class="item" data-k="i-${i.id}" ${hidden ? 'hidden' : ''}>
-        ${thumb(i.id)}
+        ${thumb(i.id).replace('class="thumb"', `class="thumb" data-peek="${i.id}" data-name="${esc(i.name)}" data-variant="${esc(i.variant)}"`)}
         <div class="item-text"><span class="item-name">${i.name}</span><span class="item-meta">${i.variant}</span>${i.qty > 1 ? `<span class="item-meta num">${i.qty} × ${m(i.unitCents)}</span>` : ''}</div>
         <span class="item-price num">${m(i.qty * i.unitCents)}</span>
       </li>`;
@@ -2424,6 +2436,32 @@ const expProblem = (v, now = new Date()) => {
 
   // a changed #order=N in the address picks that sample order, as on load
   addEventListener('hashchange', () => { const k = (location.hash.match(/order=(\w+)/) || [])[1]; if (k && PRODUCTS[k] && k !== S.key && S.status === 'idle') { S.key = k; S.itemsOpen = false; resetFlow(); render(); } });
+
+  // Product preview: hovering a thumbnail shows it larger beside the summary. One floating card, placed
+  // against the viewport so a scrolling item list can't clip it; it waits a beat the first time, then
+  // follows the pointer from item to item instantly, and it never covers the thumbnail itself.
+  const peek = document.createElement('div'); peek.className = 'peek'; peek.setAttribute('aria-hidden', 'true'); document.body.appendChild(peek);
+  let peekOn = null, peekT = 0, peekWarm = false, coolT = 0;
+  const FINE = matchMedia('(hover: hover) and (pointer: fine)');
+  const showPeek = th => {
+    const id = th.dataset.peek, r = th.getBoundingClientRect(), W = 248, H = 296, g = 12;
+    peek.innerHTML = '<span class="peek-art">' + art[id].replace('<svg ', '<svg class="thumb-art" ') + '</span><span class="peek-name">' + th.dataset.name + '</span><span class="peek-meta">' + th.dataset.variant + '</span>';
+    peek.style.setProperty('--thumb-bg', getComputedStyle(th).backgroundColor);
+    const left = r.left - W - g >= 8 ? r.left - W - g : Math.min(r.right + g, innerWidth - W - 8);
+    const top = Math.max(8, Math.min(r.top + r.height / 2 - H / 2, innerHeight - H - 8));
+    peek.style.left = left + 'px'; peek.style.top = top + 'px';
+    peek.style.transformOrigin = (left < r.left ? '100%' : '0%') + ' ' + (r.top + r.height / 2 - top) + 'px';
+    peek.classList.toggle('is-instant', peekWarm); peek.classList.add('is-on'); peekWarm = true; clearTimeout(coolT);
+  };
+  const hidePeek = () => { clearTimeout(peekT); peekOn = null; peek.classList.remove('is-on', 'is-instant'); coolT = setTimeout(() => { peekWarm = false; }, 300); };
+  app.addEventListener('pointerover', e => {
+    if (!FINE.matches) return;
+    const th = e.target.closest('[data-peek]'); if (!th || th === peekOn) return;
+    peekOn = th; clearTimeout(peekT);
+    if (peekWarm) showPeek(th); else peekT = setTimeout(() => { if (peekOn === th) showPeek(th); }, 220);
+  });
+  app.addEventListener('pointerout', e => { const th = e.target.closest('[data-peek]'); if (th && !th.contains(e.relatedTarget)) hidePeek(); });
+  addEventListener('scroll', hidePeek, { passive: true, capture: true });
 
   render();
 })();

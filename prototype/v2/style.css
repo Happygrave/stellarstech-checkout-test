@@ -764,3 +764,15 @@ body[data-theme="larkspur"][data-mode="dark"] {
 /* Business buyers */
 .biz-fields { display: flex; flex-direction: column; gap: var(--s-4); margin-top: var(--s-4); }
 @media (prefers-reduced-motion: reduce) { .wallet:hover { transform: none; } }
+
+/* Product preview on hover: a larger look at the item, scaling out from its thumbnail */
+.peek { position: fixed; z-index: 50; width: 248px; display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-3); border-radius: var(--r-container); background: var(--sheet); border: 1px solid var(--line); box-shadow: 0 2px 4px color-mix(in oklab, var(--text) 8%, transparent), 0 18px 40px -16px var(--scrim); pointer-events: none; opacity: 0; transform: scale(.92); transition: opacity 140ms ease, transform 180ms var(--ease-out); }
+.peek.is-on { opacity: 1; transform: none; transition-duration: 180ms, 260ms; }
+.peek.is-instant { transition: none; }
+.peek-art { display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--r-inner); background: var(--thumb-bg, var(--ground)); margin-bottom: var(--s-2); }
+.peek-art .thumb-art { width: 70%; height: 70%; }
+.peek-name { font-weight: var(--w-head); }
+.peek-meta { color: var(--muted); font-size: var(--fs-sup); line-height: var(--lh-sup); }
+[data-peek] { cursor: zoom-in; transition: border-color 150ms ease; }
+@media (hover: hover) and (pointer: fine) { [data-peek]:hover { border-color: var(--text); } }
+@media (prefers-reduced-motion: reduce) { .peek { transform: none; } }

@@ -903,18 +903,11 @@ html.vt-reveal::view-transition-new(root) { animation: vt-reveal 560ms cubic-bez
 .ds-move button:disabled { visibility: hidden; }
 
 /* ---- v3.4 direction: the money column carries the progress ---- */
-/* No step rail: sections are plain titled groups; what's left to do lives next to the total */
+/* No step rail: sections are plain titled groups */
 .sec-no, .sec:not(.pay-sec)::after { display: none; }
 .sec-head { grid-template-columns: minmax(0, 1fr) auto; }
 .sec-body { margin-left: 0; }
 .sec-blank { margin-left: 0; }
-
-.ready { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--ink-line); color: var(--ink-muted); font-weight: var(--w-label); }
-.ready li { display: flex; align-items: center; gap: var(--s-2); }
-.ready-dot { width: 20px; height: 20px; border-radius: var(--r-full); border: 1.5px solid var(--ink-muted); display: grid; place-items: center; color: transparent; transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease; }
-.ready-dot .ic { width: 12px; height: 12px; stroke-width: 2.6; }
-.ready li.is-done { color: var(--ink-text); }
-.ready li.is-done .ready-dot { border-color: transparent; background: color-mix(in oklab, var(--positive) 55%, white); color: var(--ink); }
 
 /* The total is the page's largest type */
 @media (min-width: 1000px) { .due:not(.due-m) .total-value { font-size: 44px; line-height: 48px; letter-spacing: -0.04em; } }

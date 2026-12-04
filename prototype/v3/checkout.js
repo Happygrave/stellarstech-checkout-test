@@ -593,7 +593,6 @@
   };
 
   // The money card: total, how it is built (shown where the summary is folded), and the bank-app line.
-  const READY = [['s-info', 'Contact'], ['s-delivery', 'Delivery'], ['s-pay', 'Payment']];
   const dueCard = (D, folded, via) => {
     const m = D.money, st = statement(D, via);
     const parts = D.known
@@ -606,7 +605,6 @@
           <span class="total-value num" data-total>${m(D.total)}</span>
         </div>
         ${folded || !D.known ? `<p class="due-break num">${parts}</p>` : ''}
-        ${folded || S.placed ? '' : `<ol class="ready" aria-label="Before you pay">${READY.map(([k, l]) => `<li data-ready="${k}" class="${stepDone[k] ? 'is-done' : ''}"><span class="ready-dot" aria-hidden="true">${svg('check')}</span><span>${l}</span><span class="sr-only" data-ready-sr>${stepDone[k] ? ', done' : ', to do'}</span></li>`).join('')}</ol>`}
         <div class="stmt">
           <p class="stmt-title"><span class="stmt-label">${S.placed ? 'On your statement' : 'Will appear as'}</span><span class="stmt-when">${st.title}</span></p>
           <div class="stmt-row">
@@ -1429,13 +1427,6 @@
     // payment is ready when the chosen method has what it needs
     const payDone = [...document.querySelectorAll('.pay-sec input[required]')].every(el => !problem(el)) && !(S.pay === 'bank' && !S.bank.linked && !S.bank.manual);
     stepDone['s-pay'] = payDone;
-    // the total column keeps the same three steps, so the buyer sees what's left next to what they'll pay
-    READY.forEach(([k], i) => {
-      const li = document.querySelector(`[data-ready="${k}"]`); if (!li) return;
-      const was = li.classList.contains('is-done'), done = !!stepDone[k];
-      li.classList.toggle('is-done', done); li.querySelector('[data-ready-sr]').textContent = done ? ', done' : ', to do';
-      if (done && !was) { const d = li.querySelector('.ready-dot'); pop(d); drawCheck(d.querySelector('.ic'), { delay: 80 + i * 60 }); }
-    });
     // the moment the last step completes, the pay button catches the light once: ready
     const now = Object.values(stepDone).every(Boolean);
     if (now && allDone === false) { const p = $('.pay:not(.is-success)'); if (p && !RM.matches) p.animate([{ transform: 'translateX(-100%)' }, { transform: 'translateX(100%)' }], { duration: 900, delay: 200, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::after' }); }

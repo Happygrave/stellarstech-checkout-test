@@ -937,3 +937,66 @@ html.vt-reveal::view-transition-new(root) { animation: vt-reveal 560ms cubic-bez
 }
 @media (prefers-reduced-motion: reduce) { .paybar { transition: opacity 150ms ease; } }
 @media (prefers-reduced-transparency: reduce) { .paybar { background: var(--sheet); backdrop-filter: none; } }
+
+/* ───────── Bold: Kovtun Design Store. The portfolio's language: Anybody display, Geist body, JetBrains Mono ids,
+   off-black ground, hot orange, square fields of cobalt / sun / berry / teal. Same layout as the other merchants. ───────── */
+@font-face { font-family: "Anybody"; font-style: normal; font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; src: url(fonts/anybody-latin.woff2) format("woff2"); }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/geist-latin.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/jetbrains-mono-latin.woff2) format("woff2"); }
+
+body[data-theme="bold"] {
+  --ground: #EFEEE9; --ground-2: #E4E2DB; --sheet: #FAF9F5; --hover: #F2F0EA;
+  --line: #DAD8D0; --edge: #858379; --control: #858379; --text: #0A0A0A; --muted: #5B5A53; --leader: #A6A49B;
+  --brand: #C43D0A; --brand-hover: #A33208; --brand-tint: #FBE6DC; --brand-soft: #FFC42E; --on-brand: #FFFFFF;   /* white on #C43D0A 5.1:1 */
+  --positive: #147A48; --positive-tint: #DDF1E6;
+  --ink: #2743E0; --ink-line: rgba(255,255,255,.3); --ink-text: #FFFFFF; --ink-muted: color-mix(in srgb, #fff 90%, var(--ink));
+  --r-inner: 4px; --r-element: 6px; --r-container: 10px; --r-page: 14px;
+  --font: "Geist", "Inter", system-ui, sans-serif; --font-head: "Anybody", "Arial Black", sans-serif; --font-id: "JetBrains Mono", ui-monospace, monospace;
+  --thumb-bg: #DAD8D0;
+}
+body[data-theme="bold"][data-mode="dark"] {
+  --ground: #0A0A0A; --ground-2: #111111; --sheet: #141414; --hover: #1C1C1B;
+  --line: #2A2A28; --edge: #77756D; --control: #77756D; --text: #F3F1EA; --muted: #A6A49B; --leader: #45443F;
+  --brand: #FF6A3D; --brand-hover: #FF835E; --brand-tint: #2B160E; --brand-soft: #FFC42E; --on-brand: #0A0A0A;   /* off-black on hot orange 7.4:1; orange on sheet 6.6:1 */
+  --positive: #3DD68C; --positive-tint: #0F2A1C; --danger: #FF8D80;
+  --thumb-bg: #D6D3CA;
+}
+body[data-theme="bold"] .ds-swatch span.is-default { background: #FF6A3D; }
+
+/* type: Anybody wide and heavy for the title and the money; Geist does the reading */
+body[data-theme="bold"] .title,
+body[data-theme="bold"] .total-value { font-family: var(--font-head); font-weight: 800; font-stretch: 118%; letter-spacing: -0.02em; }
+body[data-theme="bold"] .total-value { font-weight: 850; font-stretch: 125%; }
+body[data-theme="bold"] h2, body[data-theme="bold"] .sec-title { font-family: var(--font-head); font-stretch: 110%; font-weight: 700; letter-spacing: -0.01em; }
+body[data-theme="bold"] .pay { border-radius: var(--r-full); font-family: var(--font-head); font-stretch: 112%; font-weight: 800; letter-spacing: .01em; }
+body[data-theme="bold"] .pay:active { transform: scale(.98); }
+body[data-theme="bold"] .thumb { border-color: transparent; }
+
+/* the money card is a colour field: cobalt, berry, teal (all carry white text at 5:1+).
+   It moves on to the next field when the total changes; slow darker fields drift inside it. */
+body[data-theme="bold"] .due { --ink: #2743E0; position: relative; overflow: hidden; isolation: isolate; background: var(--ink); transition: background-color 700ms cubic-bezier(0.77, 0, 0.175, 1); }
+body[data-theme="bold"] .due[data-f="1"] { --ink: #B5134B; }
+body[data-theme="bold"] .due[data-f="2"] { --ink: #0B6E5F; }
+body[data-theme="bold"] .due > :not(.fields):not(.wipe) { position: relative; z-index: 1; }
+body[data-theme="bold"] .due .stmt-logo { color: #FFC42E; --on-brand: #0A0A0A; }
+.fields { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.fields i { position: absolute; display: block; background: color-mix(in oklab, var(--ink) 78%, #000); transition: background-color 700ms cubic-bezier(0.77, 0, 0.175, 1); will-change: transform; }
+.fields i:nth-child(1) { width: 62%; height: 120%; top: -10%; left: 58%; animation: field-a 26s ease-in-out infinite alternate; }
+.fields i:nth-child(2) { width: 40%; height: 70%; top: 55%; left: -12%; background: color-mix(in oklab, var(--ink) 86%, #000); animation: field-b 31s ease-in-out infinite alternate; }
+.fields i:nth-child(3) { width: 14%; height: 34%; top: -6%; left: 30%; background: color-mix(in oklab, var(--ink) 70%, #fff); opacity: .35; animation: field-c 22s ease-in-out infinite alternate; }
+@keyframes field-a { to { transform: translate(-18%, 6%) rotate(-4deg); } }
+@keyframes field-b { to { transform: translate(26%, -14%); } }
+@keyframes field-c { to { transform: translate(140%, 40%); } }
+.due.is-busy .fields i { animation-play-state: paused; }   /* nothing moves while the payment runs */
+
+/* order placed: four field bands sweep across the card once */
+.wipe { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: grid; grid-template-rows: repeat(4, 1fr); }
+.wipe i { display: block; transform: translateX(-101%); }
+.wipe i:nth-child(1) { background: #FF6A3D; } .wipe i:nth-child(2) { background: #FFC42E; }
+.wipe i:nth-child(3) { background: #B5134B; } .wipe i:nth-child(4) { background: #0D7868; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fields i { animation: none; }
+  body[data-theme="bold"] .due, .fields i { transition: none; }
+  .wipe { display: none; }
+}

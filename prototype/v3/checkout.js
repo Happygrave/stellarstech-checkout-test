@@ -57,6 +57,17 @@
     foot: `<svg viewBox="0 0 64 64"><path d="M8 36L54 26l2 4L10 40z" fill="${K}"/><rect x="18" y="38" width="3" height="14" fill="${K3}"/><rect x="43" y="31" width="3" height="21" fill="${K3}"/><rect x="12" y="52" width="40" height="3" rx="1.5" fill="${K2}"/></svg>`,
     tray: `<svg viewBox="0 0 64 64"><path d="M8 22v10a4 4 0 0 0 4 4h40a4 4 0 0 0 4-4V22" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M18 34c3 7 4 13 2 20M27 34c1 7-1 13-4 20M44 34c-1 6 2 12 6 18" stroke="${K3}" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
     mat: `<svg viewBox="0 0 64 64"><path d="M6 42L18 22h40L46 42z" fill="${K2}"/><path d="M11 39l9.5-14h32.5l-9.5 14z" fill="none" stroke="#4d535a" stroke-width="1"/></svg>`,
+    // Bold: the portfolio's colour fields as merch (cobalt, sun, berry, teal, hot orange on off-black)
+    tee: `<svg viewBox="0 0 64 64"><path d="M22 10l-14 7 5 11 6-3v29h26V25l6 3 5-11-14-7c-1 4-5 7-10 7s-9-3-10-7z" fill="#1c1c1c" stroke="#3a3a3a"/><rect x="25" y="27" width="14" height="10" fill="#FF6A3D"/><path d="M28 33h8" stroke="#0A0A0A" stroke-width="2"/></svg>`,
+    print: `<svg viewBox="0 0 64 64"><rect x="12" y="6" width="40" height="52" fill="#F3F1EA"/><rect x="16" y="10" width="32" height="15" fill="#2743E0"/><rect x="16" y="25" width="16" height="15" fill="#FFC42E"/><rect x="32" y="25" width="16" height="15" fill="#B5134B"/><rect x="16" y="40" width="32" height="10" fill="#0D7868"/></svg>`,
+    sticker: `<svg viewBox="0 0 64 64"><circle cx="24" cy="26" r="13" fill="#FFC42E"/><rect x="32" y="16" width="20" height="20" rx="4" fill="#2743E0" transform="rotate(12 42 26)"/><path d="M14 44l12-4 4 12-12 4z" fill="#B5134B"/><circle cx="44" cy="46" r="9" fill="#FF6A3D"/></svg>`,
+    note: `<svg viewBox="0 0 64 64"><rect x="15" y="8" width="34" height="48" rx="3" fill="#FF6A3D"/><rect x="15" y="8" width="6" height="48" fill="#C43D0A"/><g fill="#0A0A0A" opacity=".35"><circle cx="28" cy="20" r="1.2"/><circle cx="34" cy="20" r="1.2"/><circle cx="40" cy="20" r="1.2"/><circle cx="28" cy="26" r="1.2"/><circle cx="34" cy="26" r="1.2"/><circle cx="40" cy="26" r="1.2"/></g></svg>`,
+    hoodie: `<svg viewBox="0 0 64 64"><path d="M24 9c2-3 14-3 16 0l12 8 4 25-7 2-3-16v26H18V28l-3 16-7-2 4-25z" fill="#2743E0"/><path d="M26 10c2 7 10 7 12 0" stroke="#FFFFFF" stroke-width="2" fill="none"/><rect x="24" y="40" width="16" height="8" rx="2" fill="#1d33b0"/></svg>`,
+    pin: `<svg viewBox="0 0 64 64"><circle cx="20" cy="24" r="10" fill="#FF6A3D" stroke="#C43D0A" stroke-width="2"/><rect x="34" y="14" width="18" height="18" rx="3" fill="#0D7868" stroke="#095a4e" stroke-width="2"/><path d="M26 42l8 14 8-14z" fill="#FFC42E" stroke="#c99410" stroke-width="2"/></svg>`,
+    cap: `<svg viewBox="0 0 64 64"><path d="M12 38c0-14 9-22 20-22s20 8 20 22z" fill="#1c1c1c" stroke="#3a3a3a"/><path d="M8 38h48c0 4-4 6-10 6H18c-6 0-10-2-10-6z" fill="#2a2a2a"/><rect x="26" y="26" width="12" height="6" fill="#FF6A3D"/></svg>`,
+    tote: `<svg viewBox="0 0 64 64"><path d="M24 20c0-8 16-8 16 0" stroke="#d8d2c2" stroke-width="3" fill="none"/><rect x="14" y="20" width="36" height="36" fill="#EAE4D4"/><rect x="20" y="30" width="24" height="8" fill="#B5134B"/><rect x="20" y="40" width="16" height="4" fill="#0A0A0A"/></svg>`,
+    poster: `<svg viewBox="0 0 64 64"><rect x="14" y="6" width="36" height="52" fill="#0A0A0A" stroke="#3a3a3a"/><text x="32" y="38" text-anchor="middle" font-family="Anybody,Arial Black,sans-serif" font-weight="900" font-size="22" fill="#FF6A3D">Aa</text><rect x="19" y="46" width="26" height="2" fill="#F3F1EA"/></svg>`,
+    mug: `<svg viewBox="0 0 64 64"><path d="M44 26h4a7 7 0 0 1 0 14h-4" stroke="#F3F1EA" stroke-width="4" fill="none"/><path d="M14 18h30v28a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#F3F1EA"/><path d="M14 18h30" stroke="#0A0A0A" stroke-width="2"/><rect x="20" y="28" width="18" height="10" fill="#2743E0"/></svg>`,
   };
   const thumb = (id, cls = 'thumb') => `<span class="${cls}" aria-hidden="true">${art[id].replace('<svg ', '<svg class="thumb-art" width="40" height="40" ')}</span>`;
 
@@ -479,7 +490,7 @@
   };
   const DEVICE_NAME = { apple: 'iPhone', android: 'Android', other: 'Windows' };
   const DEVICES = { apple: 'iPhone · Safari', android: 'Android · Chrome', other: 'Windows · Chrome' };
-  const THEMES = { northwind: 'Northwind Supply', larkspur: 'Larkspur Office' };
+  const THEMES = { northwind: 'Northwind Supply', larkspur: 'Larkspur Office', bold: 'Bold' };
   const TDS = { bank: 'Bank decides', over: 'Over $1,000', always: 'Always' };
   const AVS = { decline: 'Decline', review: 'Hold to review', allow: 'Allow' };
   const ACH_HOLD = { all: 'Every order', over: 'Over $1,000' };
@@ -498,7 +509,9 @@
 
   // Larkspur's mark: a plain L in a rounded square.
   const lkMark = cls => `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M12 8.5v15h9" style="stroke:var(--on-brand)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  const mMark = cls => S.cfg.theme === 'larkspur' ? lkMark(cls) : nwMark(cls);
+  // Bold's mark: a heavy K on hot orange, square like the portfolio's fields.
+  const kdMark = cls => `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="currentColor"/><path d="M10 7.5h4.4v6.6L19.6 7.5h5.2l-6.2 7.6 6.6 9.4h-5.3l-4.2-6.3-1.3 1.6v4.7H10z" style="fill:var(--on-brand)"/></svg>`;
+  const mMark = cls => S.cfg.theme === 'larkspur' ? lkMark(cls) : S.cfg.theme === 'bold' ? kdMark(cls) : nwMark(cls);
 
   // Card and bank rules (BRAND, brandOf, luhn, cardProblem, expProblem, abaOk) live in rules.js.
   const cardNow = () => { const d = digits(val('cc-number')); const b = brandOf(d); return { d, b, brand: BRAND[b], last4: d.slice(-4) }; };
@@ -599,7 +612,8 @@
       ? [`${m(D.subtotal)} items`, D.discount ? `− ${m(D.discount)} promo` : '', `+ ${m(D.shipping)} shipping`, `+ ${m(D.tax)} tax`].filter(Boolean).join(' ')
       : 'Shipping and tax are added once we have your address';
     return `
-      <div class="due ${folded ? 'due-m' : ''}">
+      <div class="due ${folded ? 'due-m' : ''} ${S.status !== 'idle' && !S.placed ? 'is-busy' : ''}" data-f="${S.field || 0}">
+        ${S.cfg.theme === 'bold' ? '<span class="fields" aria-hidden="true"><i></i><i></i><i></i></span>' : ''}
         <div class="sum-total">
           <span class="total-label">${S.placed ? 'Order total' : D.known ? 'Total due' : 'Total so far'}<span class="cur">USD</span></span>
           <span class="total-value num" data-total>${m(D.total)}</span>
@@ -879,7 +893,7 @@
         ${devGroup('Risk rules', `${seg('tds', 'Ask for 3-D Secure', TDS, S.cfg.tds, { stack: true, hint: 'Moves fraud liability to the bank' })}${seg('cvv', 'Security code doesn’t match', CVV, S.cfg.cvv, { stack: true, hint: 'The card may not be in the buyer’s hands' })}${seg('avs', 'ZIP doesn’t match the card', AVS, S.cfg.avs, { stack: true, hint: 'A strong stolen-card signal' })}${seg('review', 'Review big orders before they ship', REVIEW, S.cfg.review, { stack: true, hint: 'Someone on your team checks them first' })}${seg('achHold', 'Ship bank payments after they clear', ACH_HOLD, S.cfg.achHold, { stack: true, hint: 'Avoids shipping goods that bounce' })}`)}
         ${devGroup('Brand', brand)}`;
     const scenario = `
-        ${devGroup('Order', seg('order', 'Products', PRODUCTS, S.key, { attr: 'data-order' }), `Promo code to try: <b>${S.cfg.theme === 'larkspur' ? 'LARKSPUR10' : 'NORTHWIND10'}</b>`)}
+        ${devGroup('Order', seg('order', 'Products', PRODUCTS, S.key, { attr: 'data-order' }), `Promo code to try: <b>${{ larkspur: 'LARKSPUR10', bold: 'KOVTUN10' }[S.cfg.theme] || 'NORTHWIND10'}</b>`)}
         ${devGroup('Next payment', radios('outcome', 'Result', OUTCOMES, S.cfg.outcome))}
         ${devGroup('Buyer', `${seg('device', 'Device', { apple: 'iPhone', android: 'Android', other: 'Windows' }, S.cfg.device)}${seg('mode', 'Appearance', { light: 'Light', dark: 'Dark', system: 'System' }, S.cfg.mode)}`)}
         ${devGroup('Page', `${seg('fill', 'Form', { filled: 'Filled', empty: 'Empty' }, S.cfg.fill)}${seg('data', 'Data', { sample: 'Sample', worst: 'Long text' }, S.cfg.data)}${seg('page', 'State', { ready: 'Ready', loading: 'Loading', expired: 'Expired' }, S.cfg.page)}`)}`;
@@ -955,6 +969,7 @@
       ? (ae.id ? '#' + ae.id : ae.name && ae.value ? `[name="${ae.name}"][value="${ae.value}"]` : ae.dataset.cfgOn ? `[data-cfg-on="${ae.dataset.cfgOn}"]` : ae.dataset.move ? `[data-move="${ae.dataset.move}"][data-dir="${ae.dataset.dir}"]`: ae.dataset.cfg ? `[data-cfg="${ae.dataset.cfg}"]` : ae.dataset.act ? `[data-act="${ae.dataset.act}"]` : null)
       : null;
 
+    document.title = { northwind: 'Northwind', larkspur: 'Larkspur', bold: 'Kovtun Design Store' }[S.cfg.theme] + ' Checkout';
     document.body.dataset.theme = S.cfg.theme; document.body.dataset.mode = S.cfg.mode === 'system' ? (DARK.matches ? 'dark' : 'light') : S.cfg.mode;
     applyAccent();
     document.body.classList.toggle('dev-open', S.panel);
@@ -1171,6 +1186,8 @@
     { const otp = document.getElementById('tds-code'); if (otp) syncOtp(otp, false); }
     { const b = $('#err-sum'); if (b) { const h = errSumHtml(); b.innerHTML = h; b.hidden = !h; } }
     syncSections(); requestAnimationFrame(() => syncPaybar());
+    // Bold: the money card's colour field moves on to the next colour when the total changes
+    if (S.cfg.theme === 'bold' && S.lastTotal !== null && S.lastTotal !== D.total && !S.placed) { S.field = ((S.field || 0) + 1) % 3; requestAnimationFrame(() => $$('.due').forEach(el => { el.dataset.f = S.field; })); }
     if (S.lastTotal !== null && S.lastTotal !== D.total && !S.placed) announce(`Total updated to ${m(D.total)}`);
     S.lastTotal = D.total;
     S.known = D.known;
@@ -1247,6 +1264,17 @@
     const tgt = $$(innerWidth >= 1000 ? '.side .stmt-row' : '.placed .due .stmt-row').find(el => el.getBoundingClientRect().width > 0);
     const meta = tgt && tgt.querySelector('.stmt-meta');
     if (meta) anim(meta, [{ opacity: 0, filter: 'blur(2px)' }, { opacity: 1, filter: 'blur(0px)' }], { duration: 320, delay: 200, easing: 'ease', fill: 'backwards' });
+  }
+  // Bold: the statement line prints like a receipt, then the colour fields wipe across the card once.
+  function printReceipt() {
+    if (RM.matches) return;
+    const card = $$('.side .due, .placed .due').find(el => el.getBoundingClientRect().width > 0); if (!card) return;
+    const row = card.querySelector('.stmt-row'), desc = card.querySelector('.descriptor');
+    if (row) anim(row, [{ clipPath: 'inset(0 0 100% 0)', transform: 'translateY(-8px)' }, { clipPath: 'inset(0)', transform: 'none' }], { duration: 520, delay: 900, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' });
+    if (desc) { const n = desc.textContent.length; anim(desc, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], { duration: n * 34, delay: 1150, easing: `steps(${n}, end)`, fill: 'backwards' }); }
+    const w = document.createElement('span'); w.className = 'wipe'; w.setAttribute('aria-hidden', 'true'); w.innerHTML = '<i></i><i></i><i></i><i></i>'; card.appendChild(w);
+    [...w.children].forEach((b, i) => anim(b, [{ transform: 'translateX(-101%)' }, { transform: 'translateX(0)', offset: .45 }, { transform: 'translateX(0)', offset: .55 }, { transform: 'translateX(101%)' }], { duration: 1000, delay: 80 + i * 60, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'both' }));
+    setTimeout(() => w.parentNode && w.parentNode.removeChild(w), 1500);
   }
   // The timeline draws itself once: today is done, the rest follow.
   function playSteps() {
@@ -1469,7 +1497,7 @@
     const from = src && { r: src.getBoundingClientRect(), html: src.outerHTML };
     S.status = 'idle'; S.alert = null; S.dialog = null;
     S.placed = { id: D0().merchant.orderPrefix + '-' + (10480 + parseInt(S.key, 10)), via, label: methodLabel(via), manual: via === 'bank' && S.bank.linked && S.bank.linked.manual };
-    fx(() => { const mk = $('.placed-mark'); if (mk) { pop(mk, { delay: 140, fill: 'backwards' }); drawCheck(mk.querySelector('svg'), { delay: 280 }); } flyStatement(from); playSteps(); });
+    fx(() => { const mk = $('.placed-mark'); if (mk) { pop(mk, { delay: 140, fill: 'backwards' }); drawCheck(mk.querySelector('svg'), { delay: 280 }); } flyStatement(from); playSteps(); if (S.cfg.theme === 'bold') printReceipt(); });
     render('#placed');
     announce('Order placed. ' + (via === 'bank' ? 'Payment pending until your bank clears it.' : ''));
   }
@@ -1533,7 +1561,7 @@
       fx(() => tick(sel, prev));
     }
     if (t.dataset.accent !== undefined) return;   // the colour input applies on 'input'
-    if (t.dataset.cfg) { S.cfg[t.dataset.cfg] = t.value; if (t.dataset.cfg === 'fill' || t.dataset.cfg === 'data') { S.values = {}; S.errors = {}; S.noCapture = true; } resetFlow(); render(t.type === 'number' ? '#' + t.id : undefined); return; }
+    if (t.dataset.cfg) { S.cfg[t.dataset.cfg] = t.value; if (t.dataset.cfg === 'theme') S.cfg.mode = t.value === 'bold' ? 'dark' : 'light'; if (t.dataset.cfg === 'fill' || t.dataset.cfg === 'data') { S.values = {}; S.errors = {}; S.noCapture = true; } resetFlow(); render(t.type === 'number' ? '#' + t.id : undefined); return; }
     if (t.id === 'country') {
       captureValues(); S.country = t.value; S.noCapture = true;
       const s = CO().sample, filled = S.cfg.fill === 'filled';
@@ -1866,6 +1894,7 @@
   // auto=pay presses Pay once it's drawn; chrome=0 hides the prototype setup button; demo=<name> loops one interaction.
   const P = new URLSearchParams(location.hash.slice(1));
   P.forEach((v, k) => { if (k in S.cfg && typeof S.cfg[k] === 'string') S.cfg[k] = v; });
+  if (S.cfg.theme === 'bold' && !P.get('mode')) S.cfg.mode = 'dark';
   if (P.get('pay')) S.pay = P.get('pay');
   if (P.get('panel') === '1') S.panel = true;
   // On a wide desktop the setup opens beside the checkout: the merchant sees what they can change without hunting for a button.

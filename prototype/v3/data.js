@@ -11,11 +11,27 @@ const CATALOG = {
   foot:   { name: 'Adjustable footrest',   variant: 'Graphite',                 unitCents: 5900 },
   tray:   { name: 'Under-desk cable tray', variant: 'Black steel',              unitCents: 4500 },
   mat:    { name: 'Felt desk mat',         variant: 'Charcoal · 36 × 17 in',    unitCents: 3900 },
+  // Bold: personal merch store (sample items, drawn in code)
+  tee:     { name: 'Heavyweight tee “Still holds”', variant: 'Off-black · L',             unitCents: 4200 },
+  print:   { name: 'Risograph print “Fields”',      variant: 'A2 · 4 colours · signed',   unitCents: 6500 },
+  sticker: { name: 'Sticker pack',                  variant: '8 die-cut · matte',         unitCents: 1200 },
+  note:    { name: 'Dot-grid notebook',             variant: 'A5 · 160 pages · orange',   unitCents: 2400 },
+  hoodie:  { name: 'Hoodie “Kovtun”',               variant: 'Cobalt · M',                unitCents: 8800 },
+  pin:     { name: 'Enamel pin set',                variant: '3 pins · hot orange',       unitCents: 1800 },
+  cap:     { name: 'Six-panel cap',                 variant: 'Black · embroidered',       unitCents: 3400 },
+  tote:    { name: 'Canvas tote',                   variant: 'Natural · 15 L',            unitCents: 2800 },
+  poster:  { name: 'Type specimen poster',          variant: '50 × 70 cm · Anybody',      unitCents: 3900 },
+  mug:     { name: 'Enamel mug',                    variant: 'White · 350 ml',            unitCents: 2200 },
 };
 const ORDERS = {
   '2':  [['chair', 2]],
   '4':  [['chair', 2], ['arm', 1], ['lamp', 1]],
   '11': [['chair', 2], ['desk', 1], ['arm', 1], ['board', 1], ['lamp', 1], ['drawer', 1], ['stand', 1], ['foot', 1], ['tray', 1], ['mat', 1]],
+};
+const BOLD_ORDERS = {
+  '2':  [['tee', 2]],
+  '4':  [['tee', 2], ['print', 1], ['sticker', 1]],
+  '11': [['tee', 2], ['hoodie', 1], ['print', 1], ['poster', 1], ['note', 1], ['sticker', 1], ['pin', 1], ['cap', 1], ['tote', 1], ['mug', 1]],
 };
 // Countries the merchant ships to (sample). The phone code and the delivery fields follow the country.
 // Sample combined state + local rates for the sample cities; confirm with a tax provider.
@@ -39,13 +55,14 @@ const COUNTRIES = {
 const MERCHANTS = {
   northwind: { name: 'Northwind Supply', descriptor: 'NORTHWIND*SUPPLY', orderPrefix: 'NW', support: { email: 'help@northwindsupply.com', phone: '(512) 555-0199', tel: '+15125550199' } },
   larkspur:  { name: 'Larkspur Office',  descriptor: 'LARKSPUR*OFFICE',  orderPrefix: 'LO', support: { email: 'care@larkspuroffice.com', phone: '(206) 555-0173', tel: '+12065550173' } },
+  bold:      { name: 'Kovtun Design Store', descriptor: 'KOVTUNDESIGN*STORE', orderPrefix: 'KD', support: { email: 'store@kovtun.design', phone: '(512) 555-0126', tel: '+15125550126' } },
 };
 
 function makeData(orderKey, opts = {}) {
   const known = opts.known !== false;                  // is the delivery address in yet?
   const merchant = { ...MERCHANTS[opts.theme || 'northwind'], platform: 'Stellars', returnsDays: 30, chargeDate: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) };   // the order date
   const worst = !!opts.worst;
-  const items = ORDERS[orderKey].map(([id, qty]) => {
+  const items = (opts.theme === 'bold' ? BOLD_ORDERS : ORDERS)[orderKey].map(([id, qty]) => {
     const c = CATALOG[id];
     return { id, qty, ...c,
       name: worst ? `${c.name}, commercial grade with extended 12-year warranty and tool-free assembly kit` : c.name,
@@ -60,7 +77,7 @@ function makeData(orderKey, opts = {}) {
     { id: 'express', name: 'DHL Express Worldwide', eta: 'Arrives Wed, Dec 9', cents: 7800 },
   ];
   const selectedShipping = shippingOptions.find(o => o.id === opts.ship) || shippingOptions[0];   // cheapest preselected
-  const PROMOS = { NORTHWIND10: { label: 'NORTHWIND10', pct: 10 }, LARKSPUR10: { label: 'LARKSPUR10', pct: 10 } };   // sample codes, one per merchant
+  const PROMOS = { NORTHWIND10: { label: 'NORTHWIND10', pct: 10 }, LARKSPUR10: { label: 'LARKSPUR10', pct: 10 }, KOVTUN10: { label: 'KOVTUN10', pct: 10 } };   // sample codes, one per merchant
   const promo = opts.promo ? PROMOS[opts.promo.trim().toUpperCase()] || null : null;
   const st = US_TAX[opts.state] || US_TAX.Texas;        // Austin, TX by default: 8.25%, and Texas taxes delivery too
   const taxRateBp = st.bp, taxShip = st.ship;
@@ -94,7 +111,7 @@ function makeData(orderKey, opts = {}) {
 
   console.assert(subtotal - discount + shipping + tax === total, 'total adds up');
   console.assert(klarna.first + klarna.rest * 3 === total, 'Klarna split adds up');
-  if (orderKey === '2' && known && domestic && !promo && selectedShipping.id === 'ground' && st === US_TAX.Texas) console.assert(total === 134880 && tax === 10280, 'sample: $1,348.80, tax $102.80 on $1,246.00');
+  if (opts.theme !== 'bold' && orderKey === '2' && known && domestic && !promo && selectedShipping.id === 'ground' && st === US_TAX.Texas) console.assert(total === 134880 && tax === 10280, 'sample: $1,348.80, tax $102.80 on $1,246.00');
 
   const money = c => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return { country, domestic, merchant, items, units, shippingOptions, selectedShipping, taxRateBp, taxShip, buyer, card, known,

@@ -702,6 +702,17 @@ body[data-theme="larkspur"][data-mode="dark"] {
 .pay::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; transform: translateX(-100%);
   background: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--on-brand) 22%, transparent) 50%, transparent 70%); }
 
+/* Material: the scrim softens the page behind a window; a phone sheet carries a grabber and owns its vertical drag */
+.dialog-back { backdrop-filter: blur(4px) saturate(120%); -webkit-backdrop-filter: blur(4px) saturate(120%); }
+@media (max-width: 599px) {
+  .dialog { touch-action: none; }
+  .dialog input, .dialog button { touch-action: manipulation; }
+  .dialog::before { content: ""; align-self: center; width: 36px; height: 5px; flex: none; margin: calc(-1 * var(--s-3)) 0 var(--s-1); border-radius: var(--r-full); background: var(--line); }
+}
+@media (prefers-reduced-transparency: reduce) { .dialog-back { backdrop-filter: none; -webkit-backdrop-filter: none; } }
+/* the focus halo spreads out from the ring instead of appearing */
+.control { box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent; }
+
 </style>
 <div id="app"></div>
 <script>
@@ -1041,6 +1052,7 @@ function makeData(orderKey, opts = {}) {
 
   // Panel and windows have their own way in and out.
   const isPhone = () => window.innerWidth < 600;
+  const buzz = p => { try { if (!RM.matches && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(p); } catch (err) {} };
   const ENTER = {
     dev: el => anim(el, [{ transform: 'translateX(-100%)' }, { transform: 'none' }], { duration: D_MOVE, easing: SMOOTH, motionOnly: true }),
     'dev-scrim': el => anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' }),
@@ -1049,7 +1061,7 @@ function makeData(orderKey, opts = {}) {
       anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease' });
       const d = el.querySelector('.dialog');
       if (isPhone()) anim(d, [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 460, easing: SMOOTH, motionOnly: true });
-      else anim(d, [{ opacity: 0, transform: 'translateY(12px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: SMOOTH });
+      else { anim(d, [{ opacity: 0, transform: 'translateY(10px) scale(.96)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }], { duration: 380, easing: SMOOTH }); }
     },
   };
   const EXIT = {
@@ -1058,8 +1070,8 @@ function makeData(orderKey, opts = {}) {
     'dev-tab': () => null,
     'dlg-back': el => {
       const d = el.querySelector('.dialog');
-      if (isPhone()) anim(d, [{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 320, easing: SMOOTH, fill: 'forwards' });
-      else anim(d, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.97)' }], { duration: 200, easing: EASE, fill: 'forwards' });
+      if (isPhone()) anim(d, [{ transform: d.style.transform || 'none' }, { transform: 'translateY(100%)' }], { duration: d.style.transform ? 240 : 320, easing: d.style.transform ? EASE : SMOOTH, fill: 'forwards' });
+      else anim(d, [{ opacity: 1, transform: 'none', filter: 'blur(0px)' }, { opacity: 0, transform: 'translateY(6px) scale(.97)', filter: 'blur(4px)' }], { duration: 220, easing: EASE, fill: 'forwards' });
       return anim(el, [{ opacity: 1 }, { opacity: 0 }], { duration: isPhone() ? 320 : 220, easing: 'ease', fill: 'forwards' });
     },
   };
@@ -1185,7 +1197,7 @@ function makeData(orderKey, opts = {}) {
       });
     }
     // 4. Copy that changed wording fades in where it is.
-    now.texts.forEach(([el, txt], k) => { const was = old.texts.get(k); if (was && was[1] !== txt && !out(el)) anim(el, [{ opacity: .3 }, { opacity: 1 }], { duration: 180, easing: 'ease' }); });
+    now.texts.forEach(([el, txt], k) => { const was = old.texts.get(k); if (was && was[1] !== txt && !out(el)) anim(el, [{ opacity: .3, filter: 'blur(2px)' }, { opacity: 1, filter: 'blur(0px)' }], { duration: 200, easing: 'ease' }); });
   }
 
   // A whole-page change (theme, loading, expired) cross-fades once; the browser draws it, nothing else moves.
@@ -1214,8 +1226,8 @@ function makeData(orderKey, opts = {}) {
     });
     cells.reverse().forEach(([cell, now, old]) => {
       const delay = (o.delay || 0) + (k++) * gap;
-      now.animate([{ transform: `translateY(${100 * dir}%)` }, { transform: 'none' }], { duration: T.roll, easing: SMOOTH, delay, fill: 'backwards' });
-      if (old) { const os = document.createElement('span'); os.className = 'roll-old'; os.setAttribute('aria-hidden', 'true'); os.textContent = old; cell.appendChild(os); os.animate([{ transform: 'none' }, { transform: `translateY(${-100 * dir}%)` }], { duration: T.roll, easing: SMOOTH, delay, fill: 'forwards' }); }
+      now.animate([{ transform: `translateY(${100 * dir}%)`, filter: 'blur(1.5px)' }, { filter: 'blur(1px)', offset: .4 }, { transform: 'none', filter: 'blur(0px)' }], { duration: T.roll, easing: SMOOTH, delay, fill: 'backwards' });
+      if (old) { const os = document.createElement('span'); os.className = 'roll-old'; os.setAttribute('aria-hidden', 'true'); os.textContent = old; cell.appendChild(os); os.animate([{ transform: 'none' }, { transform: `translateY(${-100 * dir}%)`, filter: 'blur(1.5px)' }], { duration: T.roll, easing: SMOOTH, delay, fill: 'forwards' }); }
     });
     setTimeout(() => { if (el.isConnected) el.textContent = to; }, (o.delay || 0) + T.roll + k * gap + 60);
   };
@@ -1831,7 +1843,7 @@ function makeData(orderKey, opts = {}) {
     // money that changed rolls to its new value
     else if (prevTotal !== null && !S.placed && S.cfg.page === 'ready') {
       const now = lineMap();
-      $$('.side .sum-line, .sum-panel .sum-line').forEach(l => { const k = (l.closest('.sum-panel') ? 'm|' : '') + l.querySelector('dt').firstChild.textContent; if (k in prevLines && prevLines[k] !== now[k]) anim(l.querySelector('dd'), [{ opacity: .3 }, { opacity: 1 }], { duration: 200, easing: 'ease' }); });
+      $$('.side .sum-line, .sum-panel .sum-line').forEach(l => { const k = (l.closest('.sum-panel') ? 'm|' : '') + l.querySelector('dt').firstChild.textContent; if (k in prevLines && prevLines[k] !== now[k]) anim(l.querySelector('dd'), [{ opacity: .3, filter: 'blur(2px)' }, { opacity: 1, filter: 'blur(0px)' }], { duration: 220, easing: 'ease' }); });
       $$('.stmt-amt').forEach((el, i) => { if (prevAmts[i] && prevAmts[i] !== el.textContent) roll(el, prevAmts[i], el.textContent, { dir: 1, delay: 60 }); });
       if (prevTotal !== D.total) $$('[data-total]').forEach(el => roll(el, m(prevTotal), m(D.total), { dir: D.total > prevTotal ? 1 : -1, delay: 60 }));
     }
@@ -1992,7 +2004,7 @@ function makeData(orderKey, opts = {}) {
   };
   // A short success beat on the button, then the confirmation.
   function succeed(via) {
-    S.status = 'success'; S.successLabel = via === 'bank' ? 'Submitted' : 'Approved';
+    buzz(14); S.status = 'success'; S.successLabel = via === 'bank' ? 'Submitted' : 'Approved';
     if (S.dialog) S.dialog = { ...S.dialog, state: 'done' };
     fx(() => {
       const b = $(S.dialog ? '.dialog .pay' : '.pay'); if (!b) return;
@@ -2013,7 +2025,7 @@ function makeData(orderKey, opts = {}) {
   }
   function fail(where, title, text, actions) {
     S.status = 'idle'; S.dialog = null;
-    S.alert = { where, kind: 'error', title, text, actions };
+    S.alert = { where, kind: 'error', title, text, actions }; buzz([12, 70, 12]);
     fx((D, { prevStatus }) => {
       const b = $('.pay');
       if (where !== 'pay' || !b) return;
@@ -2124,6 +2136,31 @@ function makeData(orderKey, opts = {}) {
       else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
     }
   });
+  // Phone sheet: it follows the finger 1:1, resists upward, and a flick or a long pull dismisses it.
+  const rubber = (x, d) => (x * d * .55) / (d + .55 * Math.abs(x));
+  let drag = null;
+  app.addEventListener('pointerdown', e => {
+    const d = e.target.closest('.dialog');
+    if (!d || !isPhone() || e.button || e.target.closest('input, button, a, select, label')) return;
+    const cancel = app.querySelector('[data-act=dlg-cancel]');
+    drag = { d, id: e.pointerId, y0: e.clientY, dy: 0, on: false, hist: [[e.timeStamp, e.clientY]], can: !!cancel && !cancel.disabled };
+  });
+  addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dy = e.clientY - drag.y0;
+    if (!drag.on) { if (Math.abs(dy) < 8) return; drag.on = true; try { drag.d.setPointerCapture(e.pointerId); } catch (err) {} drag.d.getAnimations().forEach(a => a.cancel()); }
+    drag.hist.push([e.timeStamp, e.clientY]); if (drag.hist.length > 5) drag.hist.shift();
+    drag.dy = dy;
+    drag.d.style.transform = `translateY(${dy < 0 || !drag.can ? rubber(dy, drag.d.offsetHeight) : dy}px)`;
+  });
+  const endDrag = e => {
+    if (!drag || e.pointerId !== drag.id) return; const g = drag; drag = null; if (!g.on) return;
+    const [t0, y0] = g.hist[0], [t1, y1] = g.hist[g.hist.length - 1], v = (y1 - y0) / Math.max(1, t1 - t0);
+    if (g.can && g.dy > 0 && ((v > .5 && g.dy > 60) || g.dy > g.d.offsetHeight * .35)) { app.querySelector('[data-act=dlg-cancel]').click(); return; }
+    const from = g.d.style.transform; g.d.style.transform = '';
+    g.d.animate([{ transform: from }, { transform: 'none' }], { duration: 460, easing: SPRING });
+  };
+  addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
   app.addEventListener('focusout', e => {
     const t = e.target;
     if (t.required && t.closest('#checkout')) { const p = problem(t); if (p && t.value.trim()) { S.errors[t.id] = p; showError(t.id, p); } }
@@ -2192,7 +2229,7 @@ function makeData(orderKey, opts = {}) {
     const form = e.target;
     const clear = () => { S.errors = {}; form.querySelectorAll('.field.is-error').forEach(f => { const i = f.querySelector('input,select'); if (i) showError(i.id, '', true); }); };
     if (bad.length) {
-      clear(); bad.forEach(([el, p]) => { S.errors[el.id] = p; showError(el.id, p); }); const first = bad[0][0]; first.focus({ preventScroll: true }); first.closest('.field')?.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'center' }); shake(first.closest('.control'), { delay: 220 });
+      clear(); bad.forEach(([el, p]) => { S.errors[el.id] = p; showError(el.id, p); }); buzz([8, 50, 8]); const first = bad[0][0]; first.focus({ preventScroll: true }); first.closest('.field')?.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'center' }); shake(first.closest('.control'), { delay: 220 });
       announce(`${bad.length === 1 ? '1 field needs' : bad.length + ' fields need'} attention. ${bad[0][1]}.`, true);
       return;
     }

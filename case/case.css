@@ -262,3 +262,7 @@ code, .mono { font-family: var(--mono); font-size: .9em; }
 .sub-pick button:hover { border-color: var(--brand); }
 .sub-pick button[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-tint); }
 .sub-pick b { color: var(--brand); margin-right: 6px; }
+
+.rounds.prose { display: grid; gap: 14px; max-width: 75ch; }
+.rounds.prose p { color: var(--muted); }
+.tldr p + p { margin-top: 12px; }

@@ -1379,7 +1379,7 @@
     const form = e.target;
     const clear = () => { S.errors = {}; form.querySelectorAll('.field.is-error').forEach(f => { const i = f.querySelector('input,select'); if (i) showError(i.id, '', true); }); };
     if (bad.length) {
-      clear(); bad.forEach(([el, p]) => { S.errors[el.id] = p; showError(el.id, p); }); bad[0][0].focus();
+      clear(); bad.forEach(([el, p]) => { S.errors[el.id] = p; showError(el.id, p); }); const first = bad[0][0]; first.focus({ preventScroll: true }); first.closest('.field')?.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'center' }); shake(first.closest('.control'), { delay: 220 });
       announce(`${bad.length === 1 ? '1 field needs' : bad.length + ' fields need'} attention. ${bad[0][1]}.`, true);
       return;
     }

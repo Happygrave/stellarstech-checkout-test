@@ -967,7 +967,6 @@ function makeData(orderKey, opts = {}) {
   const grow = el => {
     if (!el || RM.matches) return;
     const cs = getComputedStyle(el), h = el.offsetHeight;
-    el.style.overflow = 'visible clip';
     el.animate([{ height: '0px', marginTop: '0px', opacity: 0 }, { height: h + 'px', marginTop: cs.marginTop, opacity: 1 }], { duration: T.layout, easing: SMOOTH }).onfinish = () => { el.style.overflow = ''; };
   };
   const shrink = (el, done) => {
@@ -1134,7 +1133,7 @@ function makeData(orderKey, opts = {}) {
       }
       // in a column: the old block keeps its height, then closes it while fading
       const w = document.createElement('div'); w.className = 'is-ghost'; w.setAttribute('aria-hidden', 'true');
-      w.style.cssText = `display:flow-root; overflow:visible clip; pointer-events:none; height:${x.r.height}px; margin-top:${x.mt}; margin-bottom:${x.mb}; mask-image:linear-gradient(#000 calc(100% - 24px), transparent); mask-repeat:repeat-x; mask-clip:no-clip`;
+      w.style.cssText = `display:flow-root; overflow:visible; pointer-events:none; height:${x.r.height}px; margin-top:${x.mt}; margin-bottom:${x.mb}`;
       el.style.margin = '0'; el.style.width = x.r.width + 'px';
       w.appendChild(el);
       if (after) after.after(w); else before.before(w);
@@ -1142,7 +1141,7 @@ function makeData(orderKey, opts = {}) {
       const g = gapOf(host), hasPrev = inFlow(w.previousElementSibling), hasNext = inFlow(w.nextElementSibling);
       const a = w.animate([{ height: x.r.height + 'px', marginTop: x.mt, marginBottom: x.mb },
         { height: '0px', marginTop: hasPrev ? -g + 'px' : '0px', marginBottom: !hasPrev && hasNext ? -g + 'px' : '0px' }], { duration: span(x.r.height), easing: SMOOTH, fill: 'forwards' });
-      el.animate([{ opacity: 1 }, { opacity: 0, offset: .5 }, { opacity: 0 }], { duration: span(x.r.height), fill: 'forwards' });
+      el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-4px) scale(.985)', offset: .35 }, { opacity: 0, transform: 'translateY(-4px) scale(.985)' }], { duration: span(x.r.height), easing: EASE, fill: 'forwards' });
       a.onfinish = a.oncancel = () => w.remove();
     });
 
@@ -1155,13 +1154,13 @@ function makeData(orderKey, opts = {}) {
         const cs = getComputedStyle(el), g = gapOf(el.parentElement);
         const hasPrev = inFlow(el.previousElementSibling), hasNext = inFlow(el.nextElementSibling);
         const edge = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
-        const keep = el.style.overflow, keepMask = el.style.maskImage; el.style.overflow = 'visible clip'; el.style.maskImage = 'linear-gradient(#000 calc(100% - 24px), transparent)'; el.style.maskRepeat = 'repeat-x'; el.style.maskClip = 'no-clip';
+        // nothing is cut: the room opens, and the block arrives whole once there is space for it
         const a = el.animate([
           { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginTop: (hasPrev ? -g - edge : 0) + 'px', marginBottom: (!hasPrev && hasNext ? -g - edge : 0) + 'px' },
           { height: n.r.height + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginTop: cs.marginTop, marginBottom: cs.marginBottom }],
           { duration: span(n.r.height), easing: SMOOTH });
-        a.onfinish = a.oncancel = () => { el.style.overflow = keep; el.style.maskImage = keepMask; el.style.maskRepeat = ''; el.style.maskClip = ''; };
-        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 40, easing: EASE, fill: 'backwards' });
+        const dur = span(n.r.height);
+        el.animate([{ opacity: 0, transform: 'translateY(-6px) scale(.985)' }, { opacity: 0, offset: .35 }, { opacity: 1, transform: 'none' }], { duration: dur + 80, easing: EASE });
       } else {
         // the neighbours make room first, then it settles into the slot they left
         el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 180, easing: EASE, fill: 'backwards' });

@@ -76,7 +76,7 @@ The rule is real brand guidelines, with no restyling. In production the express 
 - PayPal Smart Buttons
 - Klarna's official badge
 
-The coded prototype draws stand-ins at their sizes, colours and radii. They have no hover restyling, only the press. Swapping in the SDK buttons changes no layout, because each sits in a fixed slot.
+The coded prototype draws stand-ins at their sizes, colours and radii. Their artwork never changes: hover lifts the button and casts a shadow around it, and press scales it. Swapping in the SDK buttons changes no layout, because each sits in a fixed slot.
 
 ## Accessibility
 

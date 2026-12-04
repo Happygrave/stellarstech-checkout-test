@@ -746,8 +746,8 @@ body[data-theme="larkspur"][data-mode="dark"] {
 .is-paying #checkout .sec:not(.pay-sec), .is-paying #checkout .pay-sec .methods, .is-paying #checkout .pay-sec .enc, .is-paying .express .wallets { opacity: .55; }
 #checkout .pay-sec .methods, #checkout .pay-sec .enc, .express .wallets { transition: opacity 200ms ease; }
 
-/* Brand rule: wallet and PayPal buttons are not restyled on hover beyond their own pressed state */
-@media (hover: hover) and (pointer: fine) { .wallet:hover { transform: none; box-shadow: none; } .w-apple:hover, .w-google:hover, [data-mode="dark"] .w-apple:hover, [data-mode="dark"] .w-google:hover { filter: none; } }
+/* Brand rule: the button artwork (fill, mark, label) never changes; hover only lifts the button and casts a shadow around it */
+@media (hover: hover) and (pointer: fine) { .wallet:hover { transform: translateY(-2px); box-shadow: 0 1px 2px color-mix(in oklab, var(--text) 12%, transparent), 0 10px 24px -10px var(--scrim); } .w-apple:hover, .w-google:hover, [data-mode="dark"] .w-apple:hover, [data-mode="dark"] .w-google:hover { filter: none; } }
 
 /* The check mark carries "complete"; the word stays for screen readers */
 .sec-state { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -763,3 +763,4 @@ body[data-theme="larkspur"][data-mode="dark"] {
 
 /* Business buyers */
 .biz-fields { display: flex; flex-direction: column; gap: var(--s-4); margin-top: var(--s-4); }
+@media (prefers-reduced-motion: reduce) { .wallet:hover { transform: none; } }

@@ -639,7 +639,7 @@
   const S = {
     key: ORDERS[fromHash] ? fromHash : '2',
     cfg: { order: [...DEFAULT_ORDER], on: { apple: true, google: true, paypal: true, card: true, bank: true, klarna: true },
-           paypalIn: 'express', ineligible: 'hide', b2b: 'on', avs: 'review', achHold: 'all', gpayIos: 'hide', phone: 'required', tds: 'bank', device: 'apple', theme: 'northwind', mode: 'light', fill: 'empty', data: 'sample', page: 'ready', outcome: 'approve' },
+           paypalIn: 'express', ineligible: 'hide', b2b: 'on', avs: 'review', achHold: 'all', gpayIos: 'hide', phone: 'required', tds: 'bank', device: 'other', theme: 'northwind', mode: 'light', fill: 'empty', data: 'sample', page: 'ready', outcome: 'approve' },
     panel: false,
     ship: 'ground', pay: 'card', billingSame: true, apt: false, biz: false, taxExempt: false,
     promoOpen: false, promoDraft: '', promoCode: '', promoError: '',

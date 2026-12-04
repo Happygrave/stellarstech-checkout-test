@@ -755,7 +755,7 @@
   const PRESETS = { all: ['apple', 'google', 'paypal', 'card', 'bank', 'klarna'], card: ['card'], wallets: ['apple', 'google', 'paypal'], none: [] };
   const presetNow = () => (Object.entries(PRESETS).find(([, ids]) => Object.keys(S.cfg.on).every(k => S.cfg.on[k] === ids.includes(k))) || [''])[0];
   const devPanel = () => {
-    if (!S.panel) return `<button class="dev-tab" type="button" data-act="panel" data-vt="dev-tab" aria-expanded="false" aria-controls="dev" >${svg('sliders')}<span class="dt-long">Prototype setup</span><span class="dt-short">Setup</span></button>`;
+    if (!S.panel) return `<button class="dev-tab" type="button" data-act="panel" data-vt="dev-tab" aria-expanded="false" aria-controls="dev" >${svg('sliders')}<span class="dt-long">Checkout setup</span><span class="dt-short">Setup</span></button>`;
     const pl = placement();
     const D = D0();
     const reason = id => !S.cfg.on[id] ? '' : !(META[id].devices.includes(S.cfg.device) || (id === 'google' && S.cfg.device === 'apple' && S.cfg.gpayIos === 'show')) ? (id === 'google' && S.cfg.device === 'apple' ? 'Hidden on iPhone' : `Not available on ${DEVICE_NAME[S.cfg.device]}`)
@@ -786,10 +786,10 @@
         </div>
       </div>`;
     return `
-    <aside class="dev" id="dev" aria-label="Prototype setup">
+    <aside class="dev" id="dev" aria-label="Checkout setup">
       <div class="dev-head">
         <div>
-          <h2 class="dev-title">Prototype setup</h2>
+          <h2 class="dev-title">Checkout setup</h2>
           <p class="ds-note">Not part of the checkout</p>
         </div>
         <button class="dev-close" type="button" data-act="panel" aria-expanded="true" aria-controls="dev" aria-label="Collapse setup">${svg('back')}</button>

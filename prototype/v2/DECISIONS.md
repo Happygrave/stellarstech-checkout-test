@@ -3,7 +3,7 @@
 ## In 30 seconds
 
 1. **The money is the hero.** One dark card shows the total, when it is charged ("Held now, charged when it ships") and the exact line the buyer will see on their statement (`NORTHWIND*SUPPLY · Pending · Visa •• 1111`). "I don't recognise this charge" is the biggest source of friendly-fraud chargebacks. Naming the charge before it happens is the risk-conscious move that costs the buyer nothing.
-2. **Every method is one module with one contract.** It has a name, a hint (cost and timing), marks, an optional body, and the states `idle · selected · disabled(reason) · processing · failed`. The merchant keeps one ordered list. Wallets go to the express row and everything else goes to the list. The page follows fixed rules for 0 / 1 / 2–3 / 4+ methods, in any order.
+2. **Every method is one module with one contract.** It has a header (radio, name, marks, a hint with cost and timing), an optional body, a legal footer where the method needs one, and a Pay action. States are structure.md's: `collapsed · selected · validating · processing · requires_action · succeeded · failed_recoverable · ineligible · hidden`. The merchant keeps one ordered list. Wallets go to the express row and everything else goes to the list. The page follows fixed rules for 0 / 1 / 2–3 / 4+ methods, in any order.
 3. **Risk is visible but quiet.** CVV is required and sized to the brand. The ZIP check is explained in "When you pay". 3-D Secure, ZIP-mismatch handling and "ship bank payments after they clear" are merchant rules, not buyer chores.
 4. **Motion explains cause and effect.** Totals roll when shipping changes. The Pay button becomes the progress and then the result. Fields open in place and nothing jumps. On phones the sheet follows the finger. Reduced motion keeps the meaning and drops the movement.
 
@@ -22,8 +22,11 @@
 | Card: "Held now, charged when it ships" | It matches how card-not-present authorisations work. If shipping takes longer than ~7 days, the hold is re-authorised. | Re-authorisation can fail. That is a merchant-side state, out of scope here. |
 | 3-D Secure drawn as the issuer's page inside our sheet | In EMV 3DS the challenge comes from the issuer. Our frame only hosts it. | It is a stand-in, labelled as such. |
 | While a payment is in flight the form rests (`inert`, dimmed) | The order can't change under a charge. QA found a method switch mid-payment. | The buyer waits up to a few seconds. |
-| Errors: one summary above the form with links, plus a message at each field | The buyer sees how much is left at a glance; each field still says what to fix. The summary counts down and goes when nothing is left. | Two places say the same thing on a blank submit. |
-| On phones the total rides in the sticky order bar and in the Pay label; the full money card sits right above Pay | The amount is always in view, and the breakdown and statement line are read at the moment of paying. | The breakdown isn't seen before the payment step. |
+| Errors: one summary above the form, plus a message at each field | The summary gives the count and where to start; with 3 or fewer left it links to each. It counts down and goes when nothing is left. | A blank submit still marks every field. |
+| Statement line reads "Will appear as" before paying and "On your statement" after; "Pending" appears only once there is a charge | Nothing on the page suggests a charge exists before the buyer pays. | One more label in the money card. |
+| Business buyers (company, PO number, tax-exempt) are offered, and a merchant setting | Office furniture is often bought by offices. Tax-exempt orders are charged and refunded once the certificate is approved, the common pattern for small stores. | Exempt buyers see tax at checkout. |
+| Manual bank details go straight to "pending verification" | Typed routing and account numbers can't be checked live: the routing number is checksum-validated in the field, and a wrong account comes back as a return in 1–2 days, emailed before anything ships. | A typo is found days later, not at the button. |
+| On phones the order bar with the total stays pinned at the top; the full money card sits right above Pay | The amount is always in view, and the breakdown and statement line are read at the moment of paying. | The breakdown isn't seen before the payment step. |
 | Selected options use a border and the radio; the tinted surface is kept for the money card | One emphasised surface on the page, so the total reads first. | Selected rows are quieter. |
 | Second merchant (Larkspur) changes tokens only: accent, neutrals, radius, typeface (Figtree with Fraunces headings) | Shows how far a merchant can brand the page without forking components. | Layout and hierarchy stay the platform's. |
 | Appearance: Light (default), Dark, or System (follows the buyer's OS) is a merchant setting | The merchant's brand decides; System honours `prefers-color-scheme` live. Dark re-maps the same roles: the accent turns light and carries dark text. | Brand marks keep their own colours. |
@@ -45,6 +48,24 @@ Every state below can be reached from the prototype's setup panel ("Result of th
 | Pay button | idle (names the action) · processing · waiting on bank · approved · failed |
 | Money card | total so far (no address) · total due · statement line per method · order total after placing |
 | Page | ready · loading (skeleton) · expired session · order placed (per method) |
+
+## From this prototype to a component build
+
+The prototype is one vanilla file that re-renders the page from state, which kept iteration fast. A production build maps it like this:
+
+| Component | Prototype source | Props | Owns state |
+|---|---|---|---|
+| `Field` | `field()` | id, label, value, help, lead/trail slots, error | none (value and error come from the form) |
+| `Section` | `secHead()` + `.sec` | number, title, complete | none |
+| `ExpressRow` / `Wallet` | `wallet()`, `placement()` | methods, device | busy, alert |
+| `PaymentMethod` | `METHODS()` + `method()` | name, hint, marks, body, footer, disabled reason | selected (lifted to the form) |
+| `PayButton` | `payButton()` | label, status | none (status from the payment flow) |
+| `MoneyCard` | `dueCard()` + `statement()` | totals, method, placed | none |
+| `Summary` | `summary()` | order, promo | items open, promo draft |
+| `Dialog` / `Sheet` | `openDialog()` + drag handlers | type, method | drag position |
+| rules | `rules.js`, `data.js` | pure functions, unit-tested | none |
+
+Height changes animate layout on small blocks only (an error line, an added field). A component build would keep the same choreography with `grid-template-rows` or FLIP on the wrapper.
 
 ## Brand marks
 
@@ -77,4 +98,5 @@ Designed and built with AI assistance (Claude), openly. Research, the brief audi
 - Klarna decides eligibility per buyer. The $35–$1,500 range shown here stands in for the limits in the merchant's Klarna configuration, and Klarna sets its own statement descriptor.
 - Height animations use layout (small blocks only). A production build would use FLIP or `grid-template-rows`.
 - The checkout is one vanilla JS file. The component contracts are documented above `field()` and in `METHODS()`.
-- Order maths is covered by `node --test prototype/v2/tests/totals.test.mjs`.
+- Device rules (which method shows on iPhone, Android, desktop) are platform rules here, with one merchant override (Google Pay on iPhone). Per-method device and amount rules would sit on each method row.
+- Order maths and the card and bank rules are covered by `node --test prototype/v2/tests/*.test.mjs`.

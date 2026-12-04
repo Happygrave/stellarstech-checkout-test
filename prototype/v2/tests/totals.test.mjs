@@ -1,4 +1,4 @@
-// Order maths: run with `node --test prototype/v2/tests/`. Loads data.js as the browser does (a plain script).
+// Order maths: run with `node --test prototype/v2/tests/*.test.mjs`. Loads data.js as the browser does (a plain script).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

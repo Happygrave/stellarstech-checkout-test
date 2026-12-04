@@ -75,7 +75,7 @@
         <p>A static design can only show the happy path, and a buyer's trust is decided in the other states. So I coded the prototype with real order maths, a merchant setup panel, and every outcome for each method: approval, decline, 3-D Secure and timeout. Designing the failures with the same care as success shaped much of the copy you'll see below.</p></div></li>
       <li><span class="step-n">6</span><div>
         <h3>Add motion only where it explains something</h3>
-        <p>Once every state existed, the jumps between them became the next problem. I audited them against Emil Kowalski's and Apple's motion principles and rebuilt the transitions: blocks glide instead of snapping, totals roll to their new value, and the Pay button carries its own progress. Any movement that didn't show the buyer what had changed, or why, was removed.</p></div></li>
+        <p>Once every state existed, the jumps between them became the next problem. I audited them against Emil Kowalski's and Apple's motion principles and rebuilt the transitions: blocks glide instead of snapping, totals roll to their new value, and the Pay button carries its own progress. Any movement that didn't show the buyer what had changed, or why, was removed. A last pass added a few moments meant to be remembered, each tied to a meaning: the money card tips under the mouse like a physical card, the statement line travels into the receipt, and the 3-D Secure code fills six cells and submits itself.</p></div></li>
       <li><span class="step-n">7</span><div>
         <h3>Put it in front of tough reviewers</h3>
         <p>Finally I ran three rounds of blind review with six AI reviewers, each with a fixed role and rubric: a cautious phone buyer, a merchant, a Head of Design, a payments PM, a front-end engineer and a browser QA. I read their scores as a rough trend, fixed what I could reproduce, and pushed back where I disagreed. The review section further down shows what changed.</p></div></li>
@@ -140,7 +140,7 @@
       </article>
       <article class="card">
         <h3>3-D Secure is the bank's page</h3>
-        <p>The verification comes from the card issuer, not from us, so the sheet is styled as the bank's own page. A buyer who knows who is asking is far more likely to answer.</p>
+        <p>The verification comes from the card issuer, not from us, so the sheet is styled as the bank's own page. A buyer who knows who is asking is far more likely to answer. Only cards get it: Apple Pay and Google Pay are already confirmed on the device with Face ID or a fingerprint.</p>
         <p class="trade"><b>Trade-off</b> One more step whenever the bank asks for it.</p>
         <button class="see" data-see="order=4&fill=filled&outcome=3ds&auto=pay">See it live</button>
       </article>
@@ -152,8 +152,8 @@
       </article>
       <article class="card">
         <h3>Bank payments: link first, type second</h3>
-        <p>Typing routing and account numbers is where bank payments go wrong, so instant bank login is the default and manual entry is the fallback. The mandate is in plain words, because it's a promise about future debits.</p>
-        <p class="trade"><b>Trade-off</b> It adds a login step with a third party.</p>
+        <p>Typing routing and account numbers is where bank payments go wrong, so instant bank login is the default and manual entry is the fallback. Both live inside the bank option, and Pay always reads "Pay $X by bank". It's never disabled: pressed too early, it points to the option and says what's missing.</p>
+        <p class="trade"><b>Trade-off</b> It adds a login step with a third party, and one press of Pay that only points to the gap.</p>
         <button class="see" data-see="order=4&fill=filled&pay=bank">See it live</button>
       </article>
       <article class="card">
@@ -180,6 +180,7 @@
       <figure class="clip"><div class="phone"><iframe title="Errors on submit" data-demo="errors" tabindex="-1"></iframe></div><figcaption>A rejected submit takes the buyer to the first problem instead of leaving them to search.</figcaption></figure>
       <figure class="clip"><div class="phone"><iframe title="Wallet sheet on phone" data-demo="sheet" tabindex="-1"></iframe></div><figcaption>On phones the payment sheet follows the finger and can be caught mid-flight, as native sheets can.</figcaption></figure>
     </div>
+    <p class="reel-note">Also in the live checkout: a field gets a small check once it's right, a promo code counts up its saving, the theme switch spreads from the click, and after paying a "What happens next" timeline draws itself. On desktop the money card tips a few degrees under the mouse, with light sliding across it.</p>
   </div>
 </section>
 
@@ -212,6 +213,7 @@
       <p>The first round was mostly about safety. The QA reviewer switched payment methods in the middle of a charge, which should never be possible, so the form now locks while a payment is in flight. The same round led me to frame 3-D Secure as the bank's page and to add a rule for billing ZIP mismatches.</p>
       <p>The second round was about recovery. Buyers needed to see all their errors at once, so I added a summary. The payments PM pointed out that the 3-D Secure code goes to the phone the bank has on file, not the number typed at checkout, and that a ZIP mismatch should hold an order for review rather than block it.</p>
       <p>The third round was about precision. The phone total now stays pinned while the buyer scrolls. The statement label reads "Will appear as" before payment and "Pending" only afterwards, and business buyers can add a company, a PO number and a tax exemption.</p>
+      <p>After the rounds I did a last pass myself, reading the page as a buyer. Amounts used fixed-width digits, and in this typeface that left gaps around every "1", so $1,617.26 read as separate digits; they now use normal figures. Bank payment had two buttons that did the same thing, so set-up moved into the bank option. In dialogs, Cancel now matches Confirm in size.</p>
       <p>I didn't accept every finding. One reviewer flagged the hover on the wallet buttons as a brand-rule violation. The rules protect the button artwork, not the space around it, so I kept the hover and moved the effect outside the artwork.</p>
     </div>
   </div>
@@ -237,7 +239,7 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <p>Northwind Supply and Larkspur are sample merchants. Sample prices and data throughout.</p>
-    <nav aria-label="Links"><a class="link" href="../prototype/v3/" target="_blank" rel="noopener">Live checkout</a><a class="link" href="https://github.com/Happygrave/stellarstech-checkout-test/blob/main/prototype/v2/DECISIONS.md" target="_blank" rel="noopener">Full decision notes</a><a class="link" href="https://github.com/Happygrave/stellarstech-checkout-test" target="_blank" rel="noopener">Source on GitHub</a></nav>
+    <nav aria-label="Links"><a class="link" href="../prototype/v3/" target="_blank" rel="noopener">Live checkout</a><a class="link" href="https://github.com/Happygrave/stellarstech-checkout-test/blob/main/prototype/v3/DECISIONS.md" target="_blank" rel="noopener">Full decision notes</a><a class="link" href="https://github.com/Happygrave/stellarstech-checkout-test" target="_blank" rel="noopener">Source on GitHub</a></nav>
   </div>
 </footer>
 

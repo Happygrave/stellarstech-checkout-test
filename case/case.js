@@ -94,7 +94,7 @@
 
   // ---------- 3. motion reel: each loop runs only while it's on screen ----------
   const reelIO = new IntersectionObserver(es => es.forEach(e => {
-    const f = e.target, want = LIVE + '#order=4&chrome=0&demo=' + f.dataset.demo;
+    const f = e.target, want = LIVE + '#order=4&chrome=0&device=apple&demo=' + f.dataset.demo;
     if (e.isIntersecting) { if (f.dataset.on !== '1') { f.src = want; f.dataset.on = '1'; } }
     else if (f.dataset.on === '1') { f.src = 'about:blank'; f.dataset.on = '0'; }
   }), { rootMargin: '150px' });

@@ -850,8 +850,9 @@
   const captureValues = () => document.querySelectorAll('#checkout input[id], #checkout select[id]').forEach(el => { if (el.type !== 'radio' && el.type !== 'checkbox' && el.id !== 'country') S.values[el.id] = el.value; });
 
   // ---------- render ----------
-  const opener = () => { const a = document.activeElement; if (!a || a === document.body) return null; return a.id ? '#' + a.id : a.dataset.act ? `[data-act="${a.dataset.act}"]${a.dataset.id ? `[data-id="${a.dataset.id}"]` : ''}` : a.classList.contains('pay') ? '.pay' : null; };
-  const openDialog = (d, focus) => { S.opener = opener() || S.opener; S.dialog = d; render(focus); };
+  // the button that opened it, even where a tap doesn't focus buttons (Safari)
+  const opener = el => { const a = el && el.isConnected ? el : document.activeElement; if (!a || a === document.body) return null; return a.id ? '#' + a.id : a.dataset.act ? `[data-act="${a.dataset.act}"]${a.dataset.id ? `[data-id="${a.dataset.id}"]` : ''}` : a.classList.contains('pay') ? '.pay' : null; };
+  const openDialog = (d, focus, from) => { S.opener = opener(from) || S.opener; S.dialog = d; render(focus); };
   let firstRender = true;
   // Every state change goes through render(). The panel and provider windows have their own path.
   function render(focusSel) {
@@ -1650,8 +1651,8 @@
       case 'promo-apply': applyPromo(sfx); break;
       case 'promo-remove': S.promoCode = ''; render(`${sfx ? '.sum-panel' : '.side'} [data-act=promo-open]`); break;
       case 'restart': resetFlow(); S.bank = { manual: false, linked: null }; S.pay = 'card'; render('.title'); break;
-      case 'wallet': S.alert = null; openDialog({ type: 'wallet', id: btn.dataset.id }, '.dialog .pay'); break;
-      case 'bank-link': openDialog({ type: 'bank' }, '.bank-list button'); break;
+      case 'wallet': S.alert = null; openDialog({ type: 'wallet', id: btn.dataset.id }, '.dialog .pay', btn); break;
+      case 'bank-link': openDialog({ type: 'bank' }, '.bank-list button', btn); break;
       case 'bank-manual': S.bankErr = false; S.bank.manual = true; S.bank.linked = null; render('#ach-routing'); break;
       case 'bank-instant': S.bank.manual = false; render('[data-act=bank-link]'); break;
       case 'bank-unlink': { const manual = !!(S.bank.linked && S.bank.linked.manual); captureValues(); S.noCapture = true; if (manual) ['ach-routing', 'ach-account'].forEach(id => { S.values[id] = ''; delete S.errors[id]; }); S.bank.linked = null; S.bank.manual = manual; S.alert = null; render(manual ? '#ach-routing' : '[data-act=bank-link]'); break; }
@@ -1757,10 +1758,19 @@
   if (self !== top) {
     const focus = HTMLElement.prototype.focus;
     HTMLElement.prototype.focus = function (o) { focus.call(this, Object.assign({}, o, { preventScroll: true })); };
+    // same maths as the browser's own: scroll-margin on the element and scroll-padding on the page count
+    const px = v => parseFloat(v) || 0;
     Element.prototype.scrollIntoView = function (o) {
-      const opt = typeof o === 'object' && o ? o : {}, b = opt.block || 'start', r = this.getBoundingClientRect();
-      const y = scrollY + r.top - (b === 'center' ? (innerHeight - r.height) / 2 : b === 'end' ? innerHeight - r.height : 0);
-      scrollTo({ top: Math.max(0, y), behavior: opt.behavior || 'auto' });
+      for (let e = this; e; e = e.parentElement) if (getComputedStyle(e).position === 'fixed') return;   // a sheet or dialog: the page behind stays put
+      const opt = typeof o === 'object' && o ? o : {}, cs = getComputedStyle(this), ps = getComputedStyle(document.documentElement);
+      const r = this.getBoundingClientRect(), pt = px(ps.scrollPaddingTop), pb = px(ps.scrollPaddingBottom);
+      const top = r.top - px(cs.scrollMarginTop), bottom = r.bottom + px(cs.scrollMarginBottom), view = innerHeight - pt - pb;
+      let b = opt.block || 'start';
+      if (b === 'nearest') b = top < pt ? 'start' : bottom > innerHeight - pb ? 'end' : null;
+      if (!b) return;
+      const d = b === 'center' ? top - pt - (view - (bottom - top)) / 2 : b === 'end' ? bottom - (innerHeight - pb) : top - pt;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      scrollTo({ top: Math.min(max, Math.max(0, scrollY + d)), behavior: opt.behavior || 'auto' });
     };
   }
 
@@ -1772,12 +1782,16 @@
   if (DEMO) {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const idle = async () => { while (document.hidden) await wait(400); };
-    const at = (sel, block = 'center') => { const el = $(sel); if (el) el.scrollIntoView({ block, behavior: 'auto' }); return el; };
+    // 'start' lands just under the phone's sticky order bar, where a buyer scrolling by hand would put it
+    const at = (sel, block = 'center') => { const el = $(sel); if (!el) return el; el.scrollIntoView({ block, behavior: 'auto' });
+      const bar = $('.sumbar'), h = bar && bar.getBoundingClientRect().height;
+      if (block === 'start' && h) scrollBy(0, -(h + 12)); return el; };
     const loops = {
       async total() { at('.ship-opts, [name=ship]'); await wait(1200);
         for (;;) { await idle(); for (const v of ['express', 'ground']) { const r = $(`input[name=ship][value=${v}]`); if (r) r.click(); await wait(2600); } } },
       async method() { at('.methods', 'start'); await wait(1200);
-        for (;;) { await idle(); for (const v of ['bank', 'klarna', 'card']) { const r = $(`input[name=pay][value=${v}]`); if (r && !r.disabled) { r.click(); at('.methods', 'start'); } await wait(2400); } } },
+        for (;;) { await idle(); const on = $$('input[name=pay]').filter(r => !r.disabled).map(r => r.value);
+          for (const v of [...on.slice(1), on[0]]) { const r = $(`input[name=pay][value=${v}]`); if (r) r.click(); await wait(2400); } } },
       async card() { at('#cc-number'); await wait(900);
         for (;;) { await idle(); const el = $('#cc-number'); if (!el) return;
           el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1785,17 +1799,28 @@
           await wait(1600);
           for (const ch of '378282246310005'.split('').map((c, i, a) => a.slice(0, i + 1).join(''))) { el.value = ch; el.dispatchEvent(new Event('input', { bubbles: true })); await wait(60); }
           await wait(1800); } },
-      async pay() { await wait(900);
-        for (;;) { await idle(); at('#checkout .pay'); const b = $('#checkout .pay'); if (b) b.click(); await wait(4200);
-          const r = $('[data-act=restart]'); if (r) r.click(); await wait(1400); } },
+      // the view settles on the Pay button before it's pressed; after a restart the form opens at its top, then scrolls down to Pay
+      async pay() { at('#checkout .pay'); await wait(1400);
+        for (;;) { await idle(); const b = $('#checkout .pay'); if (b) b.click(); await wait(4200);
+          const r = $('[data-act=restart]'); if (r) r.click(); await wait(1100);
+          const p = $('#checkout .pay'); if (p) p.scrollIntoView({ block: 'center', behavior: 'smooth' }); await wait(1500); } },
       async reveal() { await wait(900);
         for (;;) { await idle(); const c = $('input[name=billing-same]'); if (!c) return; at('input[name=billing-same]'); c.click(); await wait(2400); } },
       async errors() { await wait(900);
         for (;;) { await idle(); scrollTo(0, 0); const b = $('#checkout .pay'); if (b) b.click(); await wait(3600);
           S.errors = {}; S.showSum = false; S.noCapture = true; render(); scrollTo(0, 0); await wait(1400); } },
+      // a finger on the handle: a slow pull that springs back, then a flick that dismisses
       async sheet() { await wait(900);
-        for (;;) { await idle(); scrollTo(0, 0); const w = $('.wallet'); if (w) w.click(); await wait(2800);
-          const x = $('[data-act=dlg-cancel]'); if (x) x.click(); await wait(1400); } },
+        const drag = async (dist, ms) => { const h = $('.dialog-grab'); if (!h) return false; const r = h.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+          const ev = (type, dy, el = h) => el.dispatchEvent(new PointerEvent(type, { pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y + dy, bubbles: true }));
+          ev('pointerdown', 0); const n = Math.max(2, Math.round(ms / 16));
+          for (let i = 1; i <= n; i++) { const p = i / n; ev('pointermove', dist * (1 - Math.pow(1 - p, 2))); await new Promise(requestAnimationFrame); }
+          ev('pointerup', dist); return true; };
+        for (;;) { await idle(); scrollTo(0, 0); const w = $('.wallet'); if (w) w.click(); await wait(1500);
+          if (await drag(80, 520)) await wait(1100);
+          await drag(150, 110); await wait(250);
+          if (S.dialog) { const x = $('[data-act=dlg-cancel]'); if (x) x.click(); }   // a slow device may read the flick as a pull
+          await wait(1500); } },
     };
     if (loops[DEMO]) loops[DEMO]();
   }

@@ -10,6 +10,7 @@
     chevron: '<path d="M7 10l5 5 5-5"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     plus: '<path d="M12 6v12M6 12h12"/>',
+    truck: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
     bank: '<path d="M4 10h16M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3.5 20.5h17M12 3.5l8 4.5H4l8-4.5z"/>',
     shield: '<path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6l7-3z"/>',
     phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
@@ -590,7 +591,7 @@
         <input type="radio" name="pay" value="${id}" ${S.pay === id ? 'checked' : ''} ${x.disabled ? 'disabled' : ''}>
         <span class="radio" aria-hidden="true"></span>
         <span class="method-text"><span class="method-name">${x.name}</span>${x.hint ? `<span class="method-hint">${x.hint}</span>` : ''}</span>
-        <span class="marks">${x.marks}</span>
+        <span class="marks" ${id === 'card' ? `data-only="${cardNow().b || ''}"` : ''}>${x.marks}</span>
       </label>
       ${x.body && S.pay === id ? `<div class="method-body">${x.body()}</div>` : ''}
     </div>`;
@@ -1113,7 +1114,7 @@
             ${D.shippingOptions.map(o => `<label class="opt">
               <input type="radio" name="ship" value="${o.id}" ${o.id === D.selectedShipping.id ? 'checked' : ''}>
               <span class="radio" aria-hidden="true"></span>
-              <span class="opt-text"><span class="opt-name">${o.name}</span><span class="opt-meta">${o.eta}</span></span>
+              <span class="opt-text"><span class="opt-name">${o.name}</span><span class="opt-meta">${S.cfg.theme === 'bold' ? `<span class="truck" aria-hidden="true">${svg('truck')}</span>` : ''}${o.eta}</span></span>
               <span class="opt-price num">${m(o.cents)}</span>
             </label>`).join('')}
             </div>` : '<p class="empty-box">Enter your delivery address to see shipping options.</p>'}
@@ -1293,7 +1294,12 @@
     const head = $(`input[name=pay][value="${id}"]`); const marks = head && head.closest('.method-head').querySelector('.marks'); if (!marks) return;
     const E = 'cubic-bezier(0.23, 1, 0.32, 1)';
     if (id === 'card') [...marks.children].forEach((m, i) => anim(m, [{ transform: 'none' }, { transform: 'translateY(-6px)', offset: .4 }, { transform: 'translateY(1px)', offset: .75 }, { transform: 'none' }], { duration: 420, delay: i * 55, easing: 'ease-out' }));
-    else if (id === 'bank') { const ic = marks.querySelector('svg'); if (ic) anim(ic, [{ transform: 'none' }, { transform: 'translateY(-4px) rotate(-8deg)', offset: .35 }, { transform: 'translateY(0) rotate(4deg)', offset: .7 }, { transform: 'none' }], { duration: 520, easing: E }); }
+    else if (id === 'bank') {
+      const ic = marks.querySelector('svg'); if (!ic) return;
+      const coin = document.createElement('span'); coin.className = 'coin'; coin.setAttribute('aria-hidden', 'true'); marks.appendChild(coin);
+      anim(coin, [{ opacity: 0, transform: 'translate(-50%, -18px)' }, { opacity: 1, transform: 'translate(-50%, -6px)', offset: .5 }, { opacity: 0, transform: 'translate(-50%, 2px) scale(.6)' }], { duration: 520, easing: 'cubic-bezier(0.55, 0, 0.9, 0.4)' }).onfinish = () => coin.parentNode && coin.parentNode.removeChild(coin);
+      anim(ic, [{ transform: 'none' }, { transform: 'none', offset: .45 }, { transform: 'translateY(2px) scaleY(.92)', offset: .6 }, { transform: 'translateY(-1px)', offset: .8 }, { transform: 'none' }], { duration: 560, easing: E });
+    }
     else if (id === 'klarna') { const b = marks.querySelector('.klarna-badge') || marks.firstElementChild; anim(b, [{ transform: 'none' }, { transform: 'scale(1.18, .84)', offset: .25 }, { transform: 'scale(.92, 1.1)', offset: .55 }, { transform: 'scale(1.03, .98)', offset: .8 }, { transform: 'none' }], { duration: 560, easing: 'ease-out' }); }
     else [...marks.children].forEach(m => anim(m, [{ transform: 'none' }, { transform: 'scale(1.12)', offset: .4 }, { transform: 'none' }], { duration: 360, easing: E }));
   }
@@ -1471,6 +1477,7 @@
       no.innerHTML = done ? svg('check') : (sec === 's-info' ? '1' : '2');
       if (done && !state) box.querySelector('.sec-head').insertAdjacentHTML('beforeend', '<span class="sec-state">Complete</span>');
       if (!done && state) state.remove();
+      if (turned && S.cfg.theme === 'bold' && !RM.matches) { const h = box.querySelector('.sec-head'); const u = document.createElement('span'); u.className = 'sec-sweep'; u.setAttribute('aria-hidden', 'true'); h.appendChild(u); anim(u, [{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1, offset: .6 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }).onfinish = () => u.parentNode && u.parentNode.removeChild(u); }
       if (turned) { pop(no); drawCheck(no.querySelector('.ic'), { delay: 100 }); anim(box.querySelector('.sec-state'), [{ opacity: 0 }, { opacity: 1 }], { duration: T.base, delay: 120, fill: 'backwards' }); }
     });
     // payment is ready when the chosen method has what it needs
@@ -1593,7 +1600,7 @@
     if (t.dataset.order) { S.key = t.value; S.itemsOpen = false; resetFlow(); try { history.replaceState(null, '', '#order=' + S.key); } catch (err) {} render(); return; }
     if (t.dataset.cfgOn) { S.cfg.on[t.dataset.cfgOn] = t.checked; resetFlow(); render(); return; }
     if ((t.name === 'ship' || t.name === 'pay') && !byPointer()) S.instant = true;
-    if (t.name === 'ship') { S.ship = t.value; render(`input[name=ship][value=${t.value}]`); }
+    if (t.name === 'ship') { S.ship = t.value; if (S.cfg.theme === 'bold' && !S.instant) fx(() => { const i = document.querySelector(`input[name=ship][value=${t.value}]`); const tr = i && i.closest('.opt').querySelector('.truck'); if (tr) anim(tr, t.value === 'express' ? [{ transform: 'none' }, { transform: 'translateX(5px)', offset: .5 }, { transform: 'translateX(2px)' }] : [{ transform: 'translateX(2px)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' }); }); render(`input[name=ship][value=${t.value}]`); }
     else if (t.name === 'pay') { S.pay = t.value; S.alert = null; S.bankErr = false; if (S.cfg.theme === 'bold') fx(() => methodHello(t.value)); render(`input[name=pay][value=${t.value}]`); }
     else if (t.name === 'billing-same') { S.billingSame = t.checked; render('input[name=billing-same]'); }
     else if (t.name === 'biz') { S.biz = t.checked; if (!t.checked) { delete S.errors.company; S.taxExempt = false; } render('input[name=biz]'); }
@@ -1614,7 +1621,8 @@
       S.values['cc-number'] = t.value;
       const c = cardNow();
       const brandBox = document.getElementById('cc-brand');
-      if (brandBox.dataset.b !== (c.b || '')) { brandBox.dataset.b = c.b || ''; brandBox.innerHTML = c.b ? marks[c.b] : svg('card', 'ic'); if (c.brand) announce(`${c.brand.name} card`); anim(brandBox.firstElementChild, [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: T.base, easing: SMOOTH }); }
+      if (brandBox.dataset.b !== (c.b || '')) { brandBox.dataset.b = c.b || ''; brandBox.innerHTML = c.b ? marks[c.b] : svg('card', 'ic'); if (c.brand) announce(`${c.brand.name} card`); anim(brandBox.firstElementChild, S.cfg.theme === 'bold' ? [{ opacity: 0, transform: 'perspective(200px) rotateY(-90deg)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: T.base, easing: SMOOTH }); }
+      { const row = document.querySelector('input[name=pay][value=card]'); const mk = row && row.closest('.method-head').querySelector('.marks'); if (mk) mk.dataset.only = c.b || ''; }
       document.getElementById('cc-csc').maxLength = c.brand ? c.brand.cvc : 4;
       const chk = document.getElementById('chk-number'), prevDot = chk.querySelector('.dot').className;
       chk.innerHTML = numberCheck();

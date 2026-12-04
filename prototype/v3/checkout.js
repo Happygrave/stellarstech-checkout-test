@@ -1412,6 +1412,8 @@
   const app = document.getElementById('app');
   app.addEventListener('change', e => {
     const t = e.target;
+    // a choice on a touch screen closes the phone's picker (iOS keeps its wheel open, and the re-render would refocus it)
+    const touchPick = t.tagName === 'SELECT' && matchMedia('(pointer: coarse)').matches; if (touchPick) t.blur();
     if (document.body.classList.contains('is-paying') && t.closest('#checkout')) { if (t.type === 'radio' || t.type === 'checkbox') document.getElementsByName(t.name).forEach(r => { r.checked = r.defaultChecked; }); return; }   // the order can't change under a charge
     if (byPointer() && (t.type === 'checkbox' || t.type === 'radio') && t.nextElementSibling && t.nextElementSibling.matches('.box, .radio')) {
       const prev = t.type === 'radio' ? (app.querySelector(`input[name="${t.name}"][checked]`) || {}).value : null;
@@ -1424,7 +1426,7 @@
       const s = CO().sample, filled = S.cfg.fill === 'filled';
       Object.assign(S.values, { tel: filled ? s.phone : '', addr: filled ? s.street : '', city: filled ? s.city : '', zip: filled ? s.zip : '', state: CO().region ? CO().region.def : '' });
       ['tel', 'addr', 'city', 'zip'].forEach(id => delete S.errors[id]);
-      S.ship = 'ground'; resetFlow(); render('#country'); announce(`Delivery set to ${CO().name}`); return;
+      S.ship = 'ground'; resetFlow(); render(touchPick ? undefined : '#country'); announce(`Delivery set to ${CO().name}`); return;
     }
     if (t.dataset.order) { S.key = t.value; S.itemsOpen = false; resetFlow(); try { history.replaceState(null, '', '#order=' + S.key); } catch (err) {} render(); return; }
     if (t.dataset.cfgOn) { S.cfg.on[t.dataset.cfgOn] = t.checked; resetFlow(); render(); return; }
@@ -1434,7 +1436,7 @@
     else if (t.name === 'billing-same') { S.billingSame = t.checked; render('input[name=billing-same]'); }
     else if (t.name === 'biz') { S.biz = t.checked; if (!t.checked) { delete S.errors.company; S.taxExempt = false; } render('input[name=biz]'); }
     else if (t.name === 'tax-exempt') { S.taxExempt = t.checked; render('input[name=tax-exempt]'); }
-    else if (t.id === 'state') { S.values.state = t.value; render('#state'); }
+    else if (t.id === 'state') { S.values.state = t.value; render(touchPick ? undefined : '#state'); }
     else if (['addr', 'city', 'zip'].includes(t.id)) { S.values[t.id] = t.value; if (addressKnown() !== S.known) setTimeout(() => render(), 0); }
   });
   app.addEventListener('input', e => {

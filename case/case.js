@@ -19,9 +19,9 @@
     { url: '../prototype/wireframes/', when: '3 Dec, morning', title: 'Wireframe',
       text: 'Grey boxes with real rules. The merchant configurator was there from the first hour.',
       points: ['Express row, then contact, delivery, payment', 'Toggle, reorder and preset the six methods', 'Placement rules for 0, 1, 2 to 3, and 4 or more methods'] },
-    { url: '../prototype/directions/', when: '3 Dec, afternoon', title: 'Three directions',
-      text: 'Same wireframe and data, three looks. Only type, surfaces and the summary change.',
-      points: ['A: a secure, ledger-like layer', 'B: calm surfaces and a quiet hierarchy', 'C: a bolder, branded take', 'B with the secure layer from A won'] },
+    { url: '../prototype/directions/a.html', when: '3 Dec, afternoon', title: 'Three directions',
+      text: 'Same wireframe and data, three looks. Only type, surfaces and the summary change. Pick one to see it full size. B with the secure layer from A won.',
+      subs: [['A', 'A secure, ledger-like layer', 'a.html'], ['B', 'Calm surfaces and a quiet hierarchy', 'b.html'], ['C', 'A bolder, branded take', 'c.html']] },
     { url: '../prototype/directions/ab.html', when: '3 Dec, evening', title: 'Static design',
       text: 'The merged direction before motion. The dark money card first appears here.',
       points: ['Dark money card with the statement line', 'Hints that say what happens next', 'Desktop 1512 and phone 390'] },
@@ -30,7 +30,14 @@
       points: ['Approve, decline, 3-D Secure and timeout', 'Merchant risk rules and a second brand', 'Dark mode, reduced motion, forced colours'] },
   ];
   const stageFrame = $('#stage .frame'), stageIfr = $('iframe', stageFrame), note = $('.stage-note');
-  let stage = 0, device = 'desktop';
+  let stage = 0, device = 'desktop', sub = 0;
+  const curUrl = () => STAGES[stage].subs ? '../prototype/directions/' + STAGES[stage].subs[sub][2] : STAGES[stage].url;
+  $('#stage-points').addEventListener('click', e => {
+    const b = e.target.closest('[data-sub]'); if (!b) return;
+    sub = +b.dataset.sub;
+    $$('[data-sub]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    stageIfr.src = curUrl(); $('#stage-open').href = curUrl();
+  });
   const showStage = (i, first) => {
     stage = i;
     $$('.scrub-track [data-stage]').forEach(b => b.setAttribute('aria-checked', String(+b.dataset.stage === i)));
@@ -38,8 +45,11 @@
     const s = STAGES[i];
     const fill = () => {
       $('#stage-when').textContent = s.when; $('#stage-title').textContent = s.title; $('#stage-text').textContent = s.text;
-      $('#stage-points').innerHTML = s.points.map(p => `<li>${p}</li>`).join('');
+      $('#stage-points').innerHTML = s.subs
+        ? s.subs.map(([k, t], n) => `<li class="sub-pick"><button type="button" data-sub="${n}" aria-pressed="${n === 0}"><b>${k}</b> ${t}</button></li>`).join('')
+        : s.points.map(p => `<li>${p}</li>`).join('');
       $('#stage-open').href = s.url;
+      sub = 0;
       note.classList.remove('is-swapping');
     };
     if (first) fill(); else { note.classList.add('is-swapping'); setTimeout(fill, 180); }
@@ -54,7 +64,7 @@
   $$('.seg [data-device]').forEach(b => b.addEventListener('click', () => {
     device = b.dataset.device;
     $$('.seg [data-device]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
-    stageFrame.dataset.device = device; fit(stageFrame); stageIfr.src = STAGES[stage].url;
+    stageFrame.dataset.device = device; fit(stageFrame); stageIfr.src = curUrl();
   }));
   // load the first stage only when the section comes near
   new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { showStage(0, true); o.disconnect(); } }, { rootMargin: '400px' }).observe($('#stages'));

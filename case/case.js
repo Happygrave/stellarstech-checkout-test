@@ -2,7 +2,7 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const LIVE = '../prototype/v2/';
+  const LIVE = '../prototype/v3/';
 
   // ---------- frames: a real page at its real width, scaled to fit ----------
   const SIZE = { desktop: [1440, 900], phone: [390, 780] };

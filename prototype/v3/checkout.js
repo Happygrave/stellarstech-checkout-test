@@ -789,7 +789,10 @@
   // Brand accent: the merchant picks a colour; the checkout keeps it readable.
   // Light mode: white text on the button and the accent as text on the sheet both need 4.5:1, so a light colour is darkened.
   // Dark mode: the accent turns light and carries dark text. Only lightness moves; the hue stays the merchant's.
-  const ACCENTS = { '': 'Brand colour', '#005bd3': 'Blue', '#7c3aed': 'Violet', '#e85d04': 'Orange', '#16a34a': 'Green' };
+  const ACCENTS_ALL = { '': 'Brand colour', '#005bd3': 'Blue', '#7c3aed': 'Violet', '#e85d04': 'Orange', '#16a34a': 'Green' };
+  // Bold keeps orange out of the quick swatches: there it would read as a warning. Teal from the portfolio's fields instead.
+  const ACCENTS_BOLD = { '': 'Brand colour', '#005bd3': 'Blue', '#7c3aed': 'Violet', '#0d7868': 'Teal', '#16a34a': 'Green' };
+  const accents = () => S.cfg.theme === 'bold' ? ACCENTS_BOLD : ACCENTS_ALL;
   const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const rgbHex = c => '#' + c.map(v => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('');
   const toLin = c => c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4), toGam = c => c <= .0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - .055;
@@ -875,13 +878,13 @@
       ${seg('ineligible', 'Methods an order can’t use', { show: 'Greyed', hide: 'Hidden' }, S.cfg.ineligible, { hint: 'Say, Klarna over its limit' })}
       ${S.cfg.on.google ? seg('gpayIos', 'Google Pay on iPhone', { hide: 'Hide', show: 'Show' }, S.cfg.gpayIos) : ''}`;
     const accentOn = k => (S.cfg.accent || '') === k;
-    const custom = !!S.cfg.accent && !(S.cfg.accent in ACCENTS);
+    const custom = !!S.cfg.accent && !(S.cfg.accent in accents());
     const brand = `
       ${seg('theme', 'Merchant', THEMES, S.cfg.theme, { stack: true, hint: 'Logo, fonts, corners and default colour' })}
       <div class="ds-field is-stack" role="radiogroup" aria-labelledby="dl-accent">
         <span class="ds-row-l"><span class="ds-label" id="dl-accent">Accent colour</span><span class="ds-hint">Buttons, links and selected options</span></span>
         <div class="ds-swatches">
-          ${Object.entries(ACCENTS).map(([k, l]) => `<label class="ds-swatch" title="${l}"><input type="radio" name="cfg-accent" value="${k}" data-cfg="accent" aria-label="${l}" ${accentOn(k) ? 'checked' : ''}><span class="${k ? '' : 'is-default'}" style="${k ? `--sw:${k}` : ''}"></span></label>`).join('')}
+          ${Object.entries(accents()).map(([k, l]) => `<label class="ds-swatch" title="${l}"><input type="radio" name="cfg-accent" value="${k}" data-cfg="accent" aria-label="${l}" ${accentOn(k) ? 'checked' : ''}><span class="${k ? '' : 'is-default'}" style="${k ? `--sw:${k}` : ''}"></span></label>`).join('')}
           <label class="ds-swatch ds-custom" title="Your own colour"><input type="color" data-accent value="${custom ? S.cfg.accent : '#005bd3'}" aria-label="Your own colour"><span class="${custom ? 'is-on' : ''}" style="${custom ? `--sw:${S.cfg.accent}` : ''}"></span></label>
           <code class="ds-hex">${S.cfg.accent ? S.cfg.accent.toUpperCase() : 'Default'}</code>
         </div>
@@ -1589,7 +1592,7 @@
       fx(() => tick(sel, prev));
     }
     if (t.dataset.accent !== undefined) return;   // the colour input applies on 'input'
-    if (t.dataset.cfg) { S.cfg[t.dataset.cfg] = t.value; if (t.dataset.cfg === 'theme') S.cfg.mode = t.value === 'bold' ? 'dark' : 'light'; if (t.dataset.cfg === 'fill' || t.dataset.cfg === 'data') { S.values = {}; S.errors = {}; S.noCapture = true; } resetFlow(); render(t.type === 'number' ? '#' + t.id : undefined); return; }
+    if (t.dataset.cfg) { S.cfg[t.dataset.cfg] = t.value; if (t.dataset.cfg === 'theme') S.cfg.mode = t.value === 'bold' ? 'dark' : 'light'; if (t.dataset.cfg === 'theme' && S.cfg.accent && !(S.cfg.accent in accents()) && S.cfg.accent in ACCENTS_ALL) S.cfg.accent = ''; if (t.dataset.cfg === 'fill' || t.dataset.cfg === 'data') { S.values = {}; S.errors = {}; S.noCapture = true; } resetFlow(); render(t.type === 'number' ? '#' + t.id : undefined); return; }
     if (t.id === 'country') {
       captureValues(); S.country = t.value; S.noCapture = true;
       const s = CO().sample, filled = S.cfg.fill === 'filled';

@@ -794,11 +794,11 @@ body[data-theme="larkspur"][data-mode="dark"] {
 /* Promo: the saving is named */
 .promo-tag .save { font-weight: var(--w-label); margin-left: var(--s-1); padding-left: var(--s-2); border-left: 1px solid color-mix(in oklab, var(--positive) 35%, transparent); }
 
-/* Light on the money card (mouse only) */
+/* The money card tips under the mouse (see checkout.js); a faint sheen slides across it */
 .due { position: relative; isolation: isolate; overflow: hidden; }
-.due::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 320ms ease;
-  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .15), transparent 65%); }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .due:hover::before { opacity: 1; } }
+.due::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: var(--sh, 0);
+  background: radial-gradient(120% 90% at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, 1), transparent 60%); }
+.stmt-fly::before { display: none; }
 @media (forced-colors: active) { .due::before { display: none; } }
 
 /* Statement line travelling into the receipt */

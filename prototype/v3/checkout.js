@@ -1524,13 +1524,41 @@
   const otpEnd = e => { const t = e.target; if (t.id !== 'tds-code') return; requestAnimationFrame(() => { const n = t.value.length; t.setSelectionRange(n, n); }); };
   app.addEventListener('focusin', otpEnd); app.addEventListener('pointerup', otpEnd);
   app.addEventListener('keydown', e => { if (e.target.id === 'tds-code' && ['ArrowLeft', 'ArrowRight', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(e.key)) e.preventDefault(); });
-  let lightRaf = 0;
+  // The money card is a physical card: under the mouse it tips a few degrees toward the pointer and a faint
+  // sheen slides across its surface the other way. A spring carries it, so it never jitters, and it settles flat
+  // when the mouse leaves. Off for touch, reduced motion, and while a payment or dialog is in progress.
+  const TILT = 3.5, tilt = { el: null, tx: 0, ty: 0, x: 0, y: 0, vx: 0, vy: 0, raf: 0, t: 0 };
+  const tiltOk = () => !RM.matches && S.status === 'idle' && !S.dialog;
+  const tiltPaint = () => {
+    const c = tilt.el; if (!c || !c.isConnected) { tilt.el = null; tilt.raf = 0; return; }
+    const { x, y } = tilt, mag = Math.min(1, Math.hypot(x, y));
+    c.style.transform = mag < .002 ? '' : `perspective(900px) rotateX(${(-y * TILT).toFixed(3)}deg) rotateY(${(x * TILT).toFixed(3)}deg)`;
+    c.style.setProperty('--sx', (50 - x * 60).toFixed(1) + '%'); c.style.setProperty('--sy', (50 - y * 60).toFixed(1) + '%');
+    c.style.setProperty('--sh', (mag * .08).toFixed(3));
+    c.style.boxShadow = mag < .002 ? '' : `${(-x * 6).toFixed(1)}px ${(8 - y * 4).toFixed(1)}px 24px -12px rgba(0,0,0,${(.35 * mag).toFixed(3)})`;
+  };
+  const tiltStep = now => {
+    const dt = Math.min(.032, (now - (tilt.t || now)) / 1000 || .016); tilt.t = now;
+    const k = 170, d = 26;   // critically damped spring, ~0.4 s to settle
+    tilt.vx += (k * (tilt.tx - tilt.x) - d * tilt.vx) * dt; tilt.x += tilt.vx * dt;
+    tilt.vy += (k * (tilt.ty - tilt.y) - d * tilt.vy) * dt; tilt.y += tilt.vy * dt;
+    tiltPaint();
+    const rest = Math.abs(tilt.tx - tilt.x) + Math.abs(tilt.ty - tilt.y) + Math.abs(tilt.vx) + Math.abs(tilt.vy) < .001;
+    if (rest) { tilt.x = tilt.tx; tilt.y = tilt.ty; tiltPaint(); tilt.raf = 0; tilt.t = 0; if (!tilt.tx && !tilt.ty) tilt.el = null; return; }
+    tilt.raf = requestAnimationFrame(tiltStep);
+  };
+  const tiltTo = (c, tx, ty) => {
+    if (c !== tilt.el) { if (tilt.el && tilt.el.isConnected) { tilt.el.style.transform = ''; tilt.el.style.boxShadow = ''; tilt.el.style.setProperty('--sh', 0); } tilt.el = c; tilt.x = tilt.y = tilt.vx = tilt.vy = 0; }
+    tilt.tx = tx; tilt.ty = ty; if (!tilt.raf) tilt.raf = requestAnimationFrame(tiltStep);
+  };
   app.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || RM.matches || lightRaf) return;
-    const c = e.target.closest('.due'); if (!c) return;
-    const x = e.clientX, y = e.clientY;
-    lightRaf = requestAnimationFrame(() => { lightRaf = 0; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (x - r.left) + 'px'); c.style.setProperty('--my', (y - r.top) + 'px'); });
+    if (e.pointerType !== 'mouse') return;
+    const c = e.target.closest('.due');
+    if (!c || !tiltOk()) { if (tilt.el) tiltTo(tilt.el, 0, 0); return; }
+    const r = c.getBoundingClientRect();
+    tiltTo(c, Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1)), Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1)));
   });
+  app.addEventListener('pointerout', e => { const c = e.target.closest('.due'); if (c && c === tilt.el && !c.contains(e.relatedTarget)) tiltTo(c, 0, 0); });
   app.addEventListener('focusout', e => {
     const t = e.target;
     if (t.required && t.closest('#checkout')) { const p = problem(t); if (p && t.value.trim()) { S.errors[t.id] = p; showError(t.id, p); } else if (!p && t.value.trim() && dirty.has(t.id)) setValid(t.id, true); }

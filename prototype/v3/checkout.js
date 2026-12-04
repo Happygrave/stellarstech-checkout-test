@@ -680,7 +680,7 @@
   const S = {
     key: ORDERS[fromHash] ? fromHash : '2',
     cfg: { order: [...DEFAULT_ORDER], on: { apple: true, google: true, paypal: true, card: true, bank: true, klarna: true },
-           paypalIn: 'express', ineligible: 'hide', b2b: 'on', avs: 'review', achHold: 'all', gpayIos: 'hide', phone: 'required', tds: 'bank', device: 'other', theme: 'northwind', mode: 'light', fill: 'empty', data: 'sample', page: 'ready', outcome: 'approve' },
+           paypalIn: 'express', ineligible: 'hide', accent: '', b2b: 'on', avs: 'review', achHold: 'all', gpayIos: 'hide', phone: 'required', tds: 'bank', device: 'other', theme: 'northwind', mode: 'light', fill: 'empty', data: 'sample', page: 'ready', outcome: 'approve' },
     panel: false,
     ship: 'ground', pay: 'card', billingSame: true, apt: false, biz: false, taxExempt: false,
     promoOpen: false, promoDraft: '', promoCode: '', promoError: '',
@@ -742,20 +742,20 @@
 
   const D0 = () => makeData(S.key, { ship: S.ship, promo: S.promoCode, theme: S.cfg.theme, worst: S.cfg.data === 'worst', known: addressKnown(), country: S.country, state: S.country === 'US' ? (val('state') || 'Texas') : '' });
 
-  // ---------- prototype controls (not part of the checkout) ----------
-  // ---------- prototype setup (not part of the checkout) ----------
-  // Controls follow one rule set: 2–4 short options → segmented control (all visible, one click);
-  // 5 options or long labels → radio list; on/off that applies at once → switch; nothing hides in a dropdown.
+  // ---------- checkout setup (not part of the checkout) ----------
+  // Two tabs: what a merchant sets up in the admin, and scenarios to try as a buyer.
+  // Rows read like a settings page: label on the left, control on the right. Long options stack under the label.
+  // 2–4 short options → segmented control; 5 options or long labels → radio list; on/off → switch; nothing hides in a dropdown.
   const PRODUCTS = { '2': '2 items', '4': '4 items', '11': '11 items' };
-  const seg = (name, legend, opts, current, attr = 'data-cfg', cols) => `
-    <fieldset class="ds-field" data-k="field-${name}">
-      <legend class="ds-label">${legend}</legend>
-      <div class="ds-seg" style="--cols:${cols || Object.keys(opts).length}">
-        ${Object.entries(opts).map(([v, l]) => `<label>${current === v ? `<i class="ds-pill" data-vt="pill-${name}" aria-hidden="true"></i>` : ''}<input type="radio" name="cfg-${name}" value="${v}" ${attr}="${name}" ${current === v ? 'checked' : ''}><span data-vt="seg-${name}-${v}">${l}</span></label>`).join('')}
+  const seg = (name, legend, opts, current, o = {}) => `
+    <div class="ds-field ${o.stack ? 'is-stack' : 'ds-row'}" role="radiogroup" aria-labelledby="dl-${name}" data-k="field-${name}">
+      <span class="ds-row-l"><span class="ds-label" id="dl-${name}">${legend}</span>${o.hint ? `<span class="ds-hint">${o.hint}</span>` : ''}</span>
+      <div class="ds-seg" style="--cols:${Object.keys(opts).length}">
+        ${Object.entries(opts).map(([v, l]) => `<label>${current === v ? `<i class="ds-pill" data-vt="pill-${name}" aria-hidden="true"></i>` : ''}<input type="radio" name="cfg-${name}" value="${v}" ${o.attr || 'data-cfg'}="${name}" ${current === v ? 'checked' : ''}><span data-vt="seg-${name}-${v}">${l}</span></label>`).join('')}
       </div>
-    </fieldset>`;
+    </div>`;
   const radios = (name, legend, opts, current) => `
-    <fieldset class="ds-field" data-k="field-${name}">
+    <fieldset class="ds-field is-stack" data-k="field-${name}">
       <legend class="ds-label">${legend}</legend>
       <div class="ds-radios">
         ${Object.entries(opts).map(([v, l]) => `<label class="ds-radio"><input type="radio" name="cfg-${name}" value="${v}" data-cfg="${name}" ${current === v ? 'checked' : ''}><span class="radio" aria-hidden="true"></span><span>${l}</span></label>`).join('')}
@@ -767,6 +767,51 @@
       ${note ? `<p class="ds-note">${note}</p>` : ''}
       ${body}
     </section>`;
+
+  // Brand accent: the merchant picks a colour; the checkout keeps it readable.
+  // Light mode: white text on the button and the accent as text on the sheet both need 4.5:1, so a light colour is darkened.
+  // Dark mode: the accent turns light and carries dark text. Only lightness moves; the hue stays the merchant's.
+  const ACCENTS = { '': 'Brand colour', '#005bd3': 'Blue', '#7c3aed': 'Violet', '#e85d04': 'Orange', '#16a34a': 'Green' };
+  const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const rgbHex = c => '#' + c.map(v => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('');
+  const toLin = c => c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4), toGam = c => c <= .0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - .055;
+  const lum = c => { const [r, g, b] = c.map(toLin); return .2126 * r + .7152 * g + .0722 * b; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const toLch = c => { const [r, g, b] = c.map(toLin);
+    const l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), q = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
+    const L = .2104542553 * l + .793617785 * m - .0040720468 * q, A = 1.9779984951 * l - 2.428592205 * m + .4505937099 * q, B = .0259040371 * l + .7827717662 * m - .808675766 * q;
+    return [L, Math.hypot(A, B), Math.atan2(B, A)]; };
+  const fromLch = ([L, C, H]) => {
+    for (let c = C; ; c *= .92) {   // shrink chroma until the colour fits in sRGB
+      const A = c * Math.cos(H), B = c * Math.sin(H);
+      const l = Math.pow(L + .3963377774 * A + .2158037573 * B, 3), m = Math.pow(L - .1055613458 * A - .0638541728 * B, 3), q = Math.pow(L - .0894841775 * A - 1.291485548 * B, 3);
+      const lin = [4.0767416621 * l - 3.3077115913 * m + .2309699292 * q, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * q, -.0041960863 * l - .7034186147 * m + 1.707614701 * q];
+      if (lin.every(v => v >= -.0005 && v <= 1.0005) || c < .002) return lin.map(v => toGam(Math.min(1, Math.max(0, v))));
+    } };
+  const brandTokens = (hex, dark, sheet) => {
+    const [L0, C, H] = toLch(hexRgb(hex)), bg = hexRgb(sheet);
+    let L = L0, c = hexRgb(hex);
+    if (!dark) { while ((contrast(c, [1, 1, 1]) < 4.6 || contrast(c, bg) < 4.6) && L > .05) { L -= .01; c = fromLch([L, C, H]); } }
+    else { if (L < .7) L = .7; c = fromLch([L, C, H]); while (contrast(c, bg) < 4.6 && L < .97) { L += .01; c = fromLch([L, C, H]); } }
+    const t = {
+      '--brand': rgbHex(c),
+      '--brand-hover': rgbHex(fromLch([dark ? L + .05 : L - .05, C, H])),
+      '--brand-tint': rgbHex(fromLch(dark ? [.27, Math.min(C, .05), H] : [.95, Math.min(C, .03), H])),
+      '--brand-soft': rgbHex(fromLch(dark ? [L, C, H] : [Math.max(L, .62), C, H])),
+      '--on-brand': dark ? rgbHex(fromLch([.2, Math.min(C, .06), H])) : '#ffffff' };
+    return { t, adjusted: Math.abs(L - L0) > .015 };
+  };
+  const ACCENT_PROPS = ['--brand', '--brand-hover', '--brand-tint', '--brand-soft', '--on-brand'];
+  let accentNote = '';
+  function applyAccent() {
+    const st = document.body.style, a = S.cfg.accent;
+    ACCENT_PROPS.forEach(k => st.removeProperty(k)); accentNote = '';
+    if (!/^#[0-9a-f]{6}$/i.test(a)) return;
+    const dark = document.body.dataset.mode === 'dark', sheet = getComputedStyle(document.body).getPropertyValue('--sheet').trim();
+    const { t, adjusted } = brandTokens(a.toLowerCase(), dark, /^#[0-9a-f]{6}$/i.test(sheet) ? sheet : (dark ? '#151e1d' : '#ffffff'));
+    Object.entries(t).forEach(([k, v]) => st.setProperty(k, v));
+    if (adjusted) accentNote = dark ? `Lightened to <b>${t['--brand']}</b> to stay readable on dark.` : `Darkened to <b>${t['--brand']}</b> so button text and links reach 4.5:1.`;
+  }
 
   const PRESETS = { all: ['apple', 'google', 'paypal', 'card', 'bank', 'klarna'], card: ['card'], wallets: ['apple', 'google', 'paypal'], none: [] };
   const presetNow = () => (Object.entries(PRESETS).find(([, ids]) => Object.keys(S.cfg.on).every(k => S.cfg.on[k] === ids.includes(k))) || [''])[0];
@@ -792,15 +837,36 @@
             </span>
           </li>`).join('')}
       </ol>
-      ${S.cfg.on.paypal ? seg('paypalIn', 'PayPal shows in', { express: 'Express row', list: 'Payment list' }, S.cfg.paypalIn) : ''}
-      ${seg('ineligible', 'Methods this order can’t use', { show: 'Show greyed', hide: 'Hide' }, S.cfg.ineligible)}
-      ${S.cfg.on.google ? seg('gpayIos', 'Google Pay on iPhone', { hide: 'Hide', show: 'Show' }, S.cfg.gpayIos) : ''}
-      <div class="ds-field" data-k="field-quick">
-        <p class="ds-label">Quick setups</p>
-        <div class="ds-chips">
-          ${Object.entries({ all: 'All six', card: 'Card only', wallets: 'Wallets only', none: 'All off' }).map(([p, l]) => `<button type="button" data-preset="${p}" aria-pressed="${presetNow() === p}">${l}</button>`).join('')}
+      <div class="ds-chips" role="group" aria-label="Quick setups">
+        ${Object.entries({ all: 'All six', card: 'Card only', wallets: 'Wallets only', none: 'All off' }).map(([p, l]) => `<button type="button" data-preset="${p}" aria-pressed="${presetNow() === p}">${l}</button>`).join('')}
+      </div>
+      ${S.cfg.on.paypal ? seg('paypalIn', 'PayPal shows in', { express: 'Express', list: 'List' }, S.cfg.paypalIn) : ''}
+      ${seg('ineligible', 'Methods an order can’t use', { show: 'Greyed', hide: 'Hidden' }, S.cfg.ineligible, { hint: 'Say, Klarna over its limit' })}
+      ${S.cfg.on.google ? seg('gpayIos', 'Google Pay on iPhone', { hide: 'Hide', show: 'Show' }, S.cfg.gpayIos) : ''}`;
+    const accentOn = k => (S.cfg.accent || '') === k;
+    const custom = !!S.cfg.accent && !(S.cfg.accent in ACCENTS);
+    const brand = `
+      ${seg('theme', 'Merchant', THEMES, S.cfg.theme, { stack: true, hint: 'Logo, fonts, corners and default colour' })}
+      <div class="ds-field is-stack" role="radiogroup" aria-labelledby="dl-accent">
+        <span class="ds-row-l"><span class="ds-label" id="dl-accent">Accent colour</span><span class="ds-hint">Buttons, links and selected options</span></span>
+        <div class="ds-swatches">
+          ${Object.entries(ACCENTS).map(([k, l]) => `<label class="ds-swatch" title="${l}"><input type="radio" name="cfg-accent" value="${k}" data-cfg="accent" aria-label="${l}" ${accentOn(k) ? 'checked' : ''}><span class="${k ? '' : 'is-default'}" style="${k ? `--sw:${k}` : ''}"></span></label>`).join('')}
+          <label class="ds-swatch ds-custom" title="Your own colour"><input type="color" data-accent value="${custom ? S.cfg.accent : '#005bd3'}" aria-label="Your own colour"><span class="${custom ? 'is-on' : ''}" style="${custom ? `--sw:${S.cfg.accent}` : ''}"></span></label>
+          <code class="ds-hex">${S.cfg.accent ? S.cfg.accent.toUpperCase() : 'Default'}</code>
         </div>
+        ${accentNote ? `<p class="ds-guard" role="status">${svg('info')}<span>${accentNote}</span></p>` : ''}
       </div>`;
+    const tab = S.panelTab || 'merchant';
+    const merchant = `
+        ${devGroup('Payment methods', methods, 'One ordered list. Wallets go to the express row, the rest to the payment list.')}
+        ${devGroup('Checkout fields', `${seg('phone', 'Phone number', { required: 'Required', optional: 'Optional' }, S.cfg.phone)}${seg('b2b', 'Business buyers', { on: 'Offer', off: 'Off' }, S.cfg.b2b, { hint: 'Company, PO, tax-exempt' })}`)}
+        ${devGroup('Risk rules', `${seg('tds', 'Ask for 3-D Secure', TDS, S.cfg.tds, { stack: true, hint: 'Moves fraud liability to the bank' })}${seg('avs', 'ZIP doesn’t match the card', AVS, S.cfg.avs, { stack: true, hint: 'A strong stolen-card signal' })}${seg('achHold', 'Ship bank payments after they clear', ACH_HOLD, S.cfg.achHold, { stack: true, hint: 'Avoids shipping goods that bounce' })}`)}
+        ${devGroup('Brand', brand)}`;
+    const scenario = `
+        ${devGroup('Order', seg('order', 'Products', PRODUCTS, S.key, { attr: 'data-order' }), `Promo code to try: <b>${S.cfg.theme === 'larkspur' ? 'LARKSPUR10' : 'NORTHWIND10'}</b>`)}
+        ${devGroup('Next payment', radios('outcome', 'Result', OUTCOMES, S.cfg.outcome))}
+        ${devGroup('Buyer', `${seg('device', 'Device', { apple: 'iPhone', android: 'Android', other: 'Windows' }, S.cfg.device)}${seg('mode', 'Appearance', { light: 'Light', dark: 'Dark', system: 'System' }, S.cfg.mode)}`)}
+        ${devGroup('Page', `${seg('fill', 'Form', { filled: 'Filled', empty: 'Empty' }, S.cfg.fill)}${seg('data', 'Data', { sample: 'Sample', worst: 'Long text' }, S.cfg.data)}${seg('page', 'State', { ready: 'Ready', loading: 'Loading', expired: 'Expired' }, S.cfg.page)}`)}`;
     return `
     <aside class="dev" id="dev" aria-label="Checkout setup">
       <div class="dev-head">
@@ -810,20 +876,14 @@
         </div>
         <button class="dev-close" type="button" data-act="panel" aria-expanded="true" aria-controls="dev" aria-label="Collapse setup">${svg('back')}</button>
       </div>
-      <div class="dev-body">
-        ${devGroup('Order', seg('order', 'Test products', PRODUCTS, S.key, 'data-order'), `Promo code to try: <b>${S.cfg.theme === 'larkspur' ? 'LARKSPUR10' : 'NORTHWIND10'}</b>`)}
-        ${devGroup('Payment', radios('outcome', 'Result of the next payment', OUTCOMES, S.cfg.outcome))}
-        ${devGroup('Risk', `${seg('tds', 'Ask for 3-D Secure', TDS, S.cfg.tds)}${seg('avs', 'ZIP doesn’t match the card', AVS, S.cfg.avs)}${seg('achHold', 'Ship bank payments after they clear', ACH_HOLD, S.cfg.achHold)}`, '3-D Secure moves fraud liability to the bank for one more step. A ZIP mismatch is a strong stolen-card signal. Waiting for bank payments to clear avoids shipping goods that bounce.')}
-        ${devGroup('Merchant', `${methods}${seg('phone', 'Phone number', { required: 'Required', optional: 'Optional' }, S.cfg.phone)}${seg('b2b', 'Business buyers (company, PO, tax-exempt)', { on: 'Offer', off: 'Off' }, S.cfg.b2b)}${seg('theme', 'Theme', THEMES, S.cfg.theme)}${seg('mode', 'Appearance', { light: 'Light', dark: 'Dark', system: 'System' }, S.cfg.mode)}`, 'One ordered list. Wallets go to the express row, everything else to the payment list.')}
-        ${devGroup('Buyer and page', `
-          ${seg('device', 'Device', { apple: 'iPhone', android: 'Android', other: 'Windows' }, S.cfg.device)}
-          ${seg('fill', 'Form', { filled: 'Filled in', empty: 'Empty' }, S.cfg.fill)}
-          ${seg('data', 'Data', { sample: 'Sample', worst: 'Long text' }, S.cfg.data)}
-          ${seg('page', 'Page', { ready: 'Ready', loading: 'Loading', expired: 'Expired' }, S.cfg.page)}`)}
+      <div class="ds-tabs" role="tablist" aria-label="Setup sections">
+        ${[['merchant', 'Merchant settings'], ['scenario', 'Try a scenario']].map(([k, l]) => `<button type="button" role="tab" id="pt-${k}" data-act="ptab" data-tab="${k}" aria-selected="${tab === k}" aria-controls="pp-${k}" tabindex="${tab === k ? 0 : -1}">${tab === k ? '<i class="ds-pill" data-vt="pill-ptab" aria-hidden="true"></i>' : ''}<span>${l}</span></button>`).join('')}
+      </div>
+      <div class="dev-body" role="tabpanel" id="pp-${tab}" aria-labelledby="pt-${tab}">
+        ${tab === 'merchant' ? merchant : scenario}
       </div>
       <div class="dev-foot">
-        <button class="btn-2" type="button" data-act="clear">Clear the form</button>
-        <p class="ds-note">Empties every field. Products and setup stay.</p>
+        ${tab === 'scenario' ? '<button class="btn-2" type="button" data-act="clear">Clear the form</button><p class="ds-note">Empties every field. Products and setup stay.</p>' : '<p class="ds-note">In the product these live in the merchant admin. Here they apply at once.</p>'}
         <a class="link dev-case" href="/case/" target="_blank" rel="noopener">Case study: how this was made →</a>
       </div>
     </aside>
@@ -880,6 +940,7 @@
       : null;
 
     document.body.dataset.theme = S.cfg.theme; document.body.dataset.mode = S.cfg.mode === 'system' ? (DARK.matches ? 'dark' : 'light') : S.cfg.mode;
+    applyAccent();
     document.body.classList.toggle('dev-open', S.panel);
     const D = D0(), m = D.money, M = D.merchant;
     const pl = placement(), defs = METHODS(D);
@@ -1420,7 +1481,8 @@
       const sel = t.id ? '#' + t.id : t.type === 'checkbox' ? `input[name="${t.name}"]` : `input[name="${t.name}"][value="${t.value}"]`;
       fx(() => tick(sel, prev));
     }
-    if (t.dataset.cfg) { S.cfg[t.dataset.cfg] = t.value; if (t.dataset.cfg === 'fill' || t.dataset.cfg === 'data') { S.values = {}; S.errors = {}; S.noCapture = true; } resetFlow(); render(); return; }
+    if (t.dataset.accent !== undefined) return;   // the colour input applies on 'input'
+    if (t.dataset.cfg) { S.cfg[t.dataset.cfg] = t.value; if (t.dataset.cfg === 'theme') S.cfg.accent = ''; if (t.dataset.cfg === 'fill' || t.dataset.cfg === 'data') { S.values = {}; S.errors = {}; S.noCapture = true; } resetFlow(); render(); return; }
     if (t.id === 'country') {
       captureValues(); S.country = t.value; S.noCapture = true;
       const s = CO().sample, filled = S.cfg.fill === 'filled';
@@ -1440,6 +1502,7 @@
     else if (['addr', 'city', 'zip'].includes(t.id)) { S.values[t.id] = t.value; if (addressKnown() !== S.known) setTimeout(() => render(), 0); }
   });
   app.addEventListener('input', e => {
+    if (e.target.dataset.accent !== undefined) { const v = e.target.value; cancelAnimationFrame(S.accentRaf); S.accentRaf = requestAnimationFrame(() => { S.cfg.accent = v; render('[data-accent]'); }); return; }
     const t = e.target;
     if (t.matches('[data-promo]')) { S.promoDraft = t.value; return; }
     if (t.id === 'cc-number') {
@@ -1518,6 +1581,7 @@
   // The code cells read left to right and fill from the end: a click or an arrow key can't move the caret into the middle.
   const otpEnd = e => { const t = e.target; if (t.id !== 'tds-code') return; requestAnimationFrame(() => { const n = t.value.length; t.setSelectionRange(n, n); }); };
   app.addEventListener('focusin', otpEnd); app.addEventListener('pointerup', otpEnd);
+  app.addEventListener('keydown', e => { if (e.target.matches('[role=tab]') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); const o = $(`[role=tab]:not([data-tab="${e.target.dataset.tab}"])`); if (o) o.click(); } });
   app.addEventListener('keydown', e => { if (e.target.id === 'tds-code' && ['ArrowLeft', 'ArrowRight', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(e.key)) e.preventDefault(); });
   // The money card is a physical card: under the mouse it tips a few degrees toward the pointer and a faint
   // sheen slides across its surface the other way. A spring carries it, so it never jitters, and it settles flat
@@ -1584,7 +1648,8 @@
     const sfx = btn.closest('.sum-panel') ? '-m' : '';
     const D = D0();
     switch (btn.dataset.act) {
-      case 'panel': S.panel = !S.panel; render(S.panel ? '.dev-close' : '.dev-tab'); break;
+      case 'panel': S.panel = !S.panel; try { localStorage.setItem('nw-panel', S.panel ? '1' : '0'); } catch (err) {} render(S.panel ? '.dev-close' : '.dev-tab'); break;
+      case 'ptab': S.panelTab = btn.dataset.tab; render(`#pt-${btn.dataset.tab}`); $('.dev-body') && ($('.dev-body').scrollTop = 0); break;
       case 'clear': dirty.clear(); valid.clear(); S.cfg.fill = 'empty'; S.values = {}; S.errors = {}; S.noCapture = true; S.bank = { manual: false, linked: null }; S.apt = false; S.billingSame = true; S.biz = false; S.taxExempt = false; resetFlow(); render('[data-act=clear]'); announce('Form cleared'); break;
       case 'items': {
         // One motion for the whole summary: the list's own height opens or closes and everything below rides
@@ -1722,6 +1787,9 @@
   P.forEach((v, k) => { if (k in S.cfg && typeof S.cfg[k] === 'string') S.cfg[k] = v; });
   if (P.get('pay')) S.pay = P.get('pay');
   if (P.get('panel') === '1') S.panel = true;
+  // On a wide desktop the setup opens beside the checkout: the merchant sees what they can change without hunting for a button.
+  // It stays closed inside frames (the case study), with chrome=0, on smaller screens, and once someone has closed it.
+  else if (P.get('panel') !== '0' && self === top && P.get('chrome') !== '0' && innerWidth >= 1440) { let saved = null; try { saved = localStorage.getItem('nw-panel'); } catch (err) {} if (saved !== '0') S.panel = true; }
   if (P.get('chrome') === '0') document.body.classList.add('no-chrome');
   const DEMO = P.get('demo');
   if (DEMO && DEMO !== 'errors') S.cfg.fill = 'filled';

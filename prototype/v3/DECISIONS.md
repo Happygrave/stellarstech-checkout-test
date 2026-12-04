@@ -11,6 +11,7 @@
 
 | Decision | Why | Trade-off I accepted |
 |---|---|---|
+| Merchants set brand, methods, fields and risk rules; the platform owns the layout | Matches how Shopify splits its checkout editor, but the method rules are built in instead of needing apps. The accent colour is checked live and darkened or lightened until text reaches 4.5:1. | No custom fonts or movable blocks. |
 | Contact → delivery → payment, with express wallets first | Wallet buyers skip the form entirely. Everyone else gives the details that drive tax and shipping before choosing how to pay. | One extra scroll for card buyers on phones. |
 | Pay label names the action ("Pay $1,348.80", "Pay $1,348.80 by bank", "Continue to Klarna") | The buyer knows what the press does before pressing it. | The label changes with the method, so it is announced politely. |
 | Pay is never disabled; pressing it with something missing takes the buyer to the problem | A disabled button doesn't say what's missing and is often skipped by screen readers. Every method fails the same way: scroll to the problem, explain it, move focus there. | One press that "does nothing" except point to the gap. |

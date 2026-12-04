@@ -1155,45 +1155,14 @@
     });
   }
 
-  // The order is placed: the statement line the buyer saw before paying travels into the receipt,
-  // where it now reads "Pending". This is the promise of the money card, kept on screen.
+  // The order is placed: the statement line in the receipt is the one the buyer saw before paying.
+  // It doesn't fly there (a part of the card leaping across a page that is being replaced reads as a glitch);
+  // only its status, now "Pending", fades in.
   function flyStatement(from) {
     if (!from || RM.matches) return;
     const tgt = $$(innerWidth >= 1000 ? '.side .stmt-row' : '.placed .due .stmt-row').find(el => el.getBoundingClientRect().width > 0);
-    if (!tgt) return;
-    const t = tgt.getBoundingClientRect(), top = t.top;
-    if (top + t.height < 0 || top > innerHeight) return;
-    // the line is already where it belongs (desktop: the same card): it stays put and only its status changes
-    if (tgt.closest('.side')) {
-      const meta = tgt.querySelector('.stmt-meta');
-      if (meta) anim(meta, [{ opacity: 0, filter: 'blur(2px)' }, { opacity: 1, filter: 'blur(0px)' }], { duration: 320, delay: 200, easing: 'ease', fill: 'backwards' });
-      return;
-    }
-    const pad = 10, g = document.createElement('div');
-    g.className = 'due stmt-fly'; g.setAttribute('aria-hidden', 'true'); g.innerHTML = from.html;
-    g.style.cssText = `left:${from.r.left - pad}px; top:${from.r.top - pad}px; width:${from.r.width + pad * 2}px; padding:${pad}px; transform-origin:${pad}px ${pad}px`;
-    document.body.appendChild(g);
-    const k = t.width / from.r.width, D = 780;
-    g.animate([
-      { boxShadow: '0 0 0 0 rgba(0,0,0,0)' },
-      { boxShadow: '0 22px 44px -14px rgba(0,0,0,.5)', offset: .5 },
-      { boxShadow: '0 0 0 0 rgba(0,0,0,0)' }
-    ], { duration: D, easing: 'ease' });
-    // the page may still be scrolling to the receipt, so the ghost aims at where the row is now, every frame
-    const ease = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, t0 = performance.now();
-    const step = now => {
-      const p = Math.min(1, (now - t0) / D), e = ease(p), r = tgt.getBoundingClientRect();
-      const dx = r.left - from.r.left, dy = r.top - from.r.top, arc = Math.sin(p * Math.PI) * 28;
-      const s = 1 + (k - 1) * e + Math.sin(p * Math.PI) * .03;
-      g.style.transform = `translate(${dx * e}px, ${dy * e - arc}px) scale(${s})`;
-      if (p < 1 && g.isConnected) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-    g.animate([{ opacity: 1 }, { opacity: 1, offset: .86 }, { opacity: 0 }], { duration: D + 60, fill: 'forwards' });
-    tgt.animate([{ opacity: 0 }, { opacity: 0, offset: .84 }, { opacity: 1 }], { duration: D + 60 });
-    const meta = tgt.querySelector('.stmt-meta');
-    if (meta) meta.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 360, delay: D, easing: 'ease', fill: 'backwards' });
-    setTimeout(() => g.remove(), D + 120);
+    const meta = tgt && tgt.querySelector('.stmt-meta');
+    if (meta) anim(meta, [{ opacity: 0, filter: 'blur(2px)' }, { opacity: 1, filter: 'blur(0px)' }], { duration: 320, delay: 200, easing: 'ease', fill: 'backwards' });
   }
   // The timeline draws itself once: today is done, the rest follow.
   function playSteps() {

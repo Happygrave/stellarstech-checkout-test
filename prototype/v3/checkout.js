@@ -18,6 +18,7 @@
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
     up: '<path d="M7 14l5-5 5 5"/>',
+    grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="2.6" stroke-linecap="round"/>',
     next: '<path d="M9 6l6 6-6 6"/>',
     return: '<path d="M9 14l-4-4 4-4"/><path d="M5 10h9.5a4.5 4.5 0 0 1 0 9H11"/>',
   };
@@ -482,6 +483,9 @@
   const TDS = { bank: 'Bank decides', over: 'Over $1,000', always: 'Always' };
   const AVS = { decline: 'Decline', review: 'Hold to review', allow: 'Allow' };
   const ACH_HOLD = { all: 'Every order', over: 'Over $1,000' };
+  const CVV = { decline: 'Decline', review: 'Hold to review' };
+  const REVIEW = { off: 'Off', k1: 'Over $1,000', k2: 'Over $2,500' };
+  const REVIEW_CENTS = { k1: 100000, k2: 250000 };
   const tdsRequired = D => S.cfg.tds === 'always' || (S.cfg.tds === 'over' && D.total > 100000);
   const OUTCOMES = { approve: 'Approved', decline: 'Declined', '3ds': 'Bank asks to verify (3-D Secure)', timeout: 'No answer from the bank', blocked: 'PayPal window blocked' };
 
@@ -680,7 +684,7 @@
   const S = {
     key: ORDERS[fromHash] ? fromHash : '2',
     cfg: { order: [...DEFAULT_ORDER], on: { apple: true, google: true, paypal: true, card: true, bank: true, klarna: true },
-           paypalIn: 'express', ineligible: 'hide', accent: '', b2b: 'on', avs: 'review', achHold: 'all', gpayIos: 'hide', phone: 'required', tds: 'bank', device: 'other', theme: 'northwind', mode: 'light', fill: 'empty', data: 'sample', page: 'ready', outcome: 'approve' },
+           paypalIn: 'express', ineligible: 'hide', accent: '', cvv: 'decline', review: 'off', klarnaMin: '35', klarnaMax: '1500', b2b: 'on', avs: 'review', achHold: 'all', gpayIos: 'hide', phone: 'required', tds: 'bank', device: 'other', theme: 'northwind', mode: 'light', fill: 'empty', data: 'sample', page: 'ready', outcome: 'approve' },
     panel: false,
     ship: 'ground', pay: 'card', billingSame: true, apt: false, biz: false, taxExempt: false,
     promoOpen: false, promoDraft: '', promoCode: '', promoError: '',
@@ -740,7 +744,7 @@
   const livePolite = mkLive('polite'), liveUrgent = mkLive('assertive');
   const announce = (msg, urgent) => { const el = urgent ? liveUrgent : livePolite; clearTimeout(el._t); clearTimeout(el._c); el.textContent = ''; el._t = setTimeout(() => { el.textContent = msg; el._c = setTimeout(() => { el.textContent = ''; }, 7000); }, 60); };
 
-  const D0 = () => makeData(S.key, { ship: S.ship, promo: S.promoCode, theme: S.cfg.theme, worst: S.cfg.data === 'worst', known: addressKnown(), country: S.country, state: S.country === 'US' ? (val('state') || 'Texas') : '' });
+  const D0 = () => makeData(S.key, { klarnaMin: S.cfg.klarnaMin, klarnaMax: S.cfg.klarnaMax, ship: S.ship, promo: S.promoCode, theme: S.cfg.theme, worst: S.cfg.data === 'worst', known: addressKnown(), country: S.country, state: S.country === 'US' ? (val('state') || 'Texas') : '' });
 
   // ---------- checkout setup (not part of the checkout) ----------
   // Two tabs: what a merchant sets up in the admin, and scenarios to try as a buyer.
@@ -801,7 +805,7 @@
       '--on-brand': dark ? rgbHex(fromLch([.2, Math.min(C, .06), H])) : '#ffffff' };
     return { t, adjusted: Math.abs(L - L0) > .015 };
   };
-  const ACCENT_PROPS = ['--brand', '--brand-hover', '--brand-tint', '--brand-soft', '--on-brand'];
+  const ACCENT_PROPS = ['--ink', '--ink-line', '--brand', '--brand-hover', '--brand-tint', '--brand-soft', '--on-brand'];
   let accentNote = '';
   function applyAccent() {
     const st = document.body.style, a = S.cfg.accent;
@@ -810,10 +814,14 @@
     const dark = document.body.dataset.mode === 'dark', sheet = getComputedStyle(document.body).getPropertyValue('--sheet').trim();
     const { t, adjusted } = brandTokens(a.toLowerCase(), dark, /^#[0-9a-f]{6}$/i.test(sheet) ? sheet : (dark ? '#151e1d' : '#ffffff'));
     Object.entries(t).forEach(([k, v]) => st.setProperty(k, v));
+    // the dark money card takes the merchant's colour too: a deep shade of it, so its light text keeps its contrast
+    st.setProperty('--ink', `color-mix(in oklab, ${t['--brand']} ${dark ? 22 : 30}%, ${dark ? '#071012' : '#0a1214'})`);
+    st.setProperty('--ink-line', `color-mix(in oklab, ${t['--brand']} 40%, ${dark ? '#071012' : '#0a1214'})`);
     if (adjusted) accentNote = dark ? `Lightened to <b>${t['--brand']}</b> to stay readable on dark.` : `Darkened to <b>${t['--brand']}</b> so button text and links reach 4.5:1.`;
   }
 
-  const PRESETS = { all: ['apple', 'google', 'paypal', 'card', 'bank', 'klarna'], card: ['card'], wallets: ['apple', 'google', 'paypal'], none: [] };
+  const bigOrder = D => S.cfg.review !== 'off' && D.total > REVIEW_CENTS[S.cfg.review];
+  const PRESETS = { all: ['apple', 'google', 'paypal', 'card', 'bank', 'klarna'], card: ['card'], wallets: ['apple', 'google', 'paypal', 'card'], none: [] };
   const presetNow = () => (Object.entries(PRESETS).find(([, ids]) => Object.keys(S.cfg.on).every(k => S.cfg.on[k] === ids.includes(k))) || [''])[0];
   const devPanel = () => {
     if (!S.panel) return `<button class="dev-tab" type="button" data-act="panel" data-vt="dev-tab" aria-expanded="false" aria-controls="dev" >${svg('sliders')}<span class="dt-long">Checkout setup</span><span class="dt-short">Setup</span></button>`;
@@ -825,9 +833,10 @@
     const methods = `
       <ol class="ds-methods">
         ${S.cfg.order.map((id, i) => `
-          <li class="${S.cfg.on[id] ? '' : 'is-off'} ${reason(id) ? 'is-unavail' : ''}">
+          <li class="${S.cfg.on[id] ? '' : 'is-off'} ${reason(id) ? 'is-unavail' : ''}" data-id="${id}">
+            <span class="ds-grip" title="Drag to reorder" aria-hidden="true">${svg('grip')}</span>
             <label class="ds-switch">
-              <input type="checkbox" role="switch" data-cfg-on="${id}" ${S.cfg.on[id] && !reason(id) ? 'checked' : ''} ${reason(id) ? 'disabled' : ''}>
+              <input type="checkbox" role="switch" data-cfg-on="${id}" ${S.cfg.on[id] ? 'checked' : ''}>
               <span class="ds-track" aria-hidden="true"><span class="ds-knob"></span></span>
               <span class="ds-method"><span>${META[id].name}${id === 'klarna' ? ' · Klarna' : ''}</span><span class="ds-where">${where(id)}</span></span>
             </label>
@@ -838,8 +847,16 @@
           </li>`).join('')}
       </ol>
       <div class="ds-chips" role="group" aria-label="Quick setups">
-        ${Object.entries({ all: 'All six', card: 'Card only', wallets: 'Wallets only', none: 'All off' }).map(([p, l]) => `<button type="button" data-preset="${p}" aria-pressed="${presetNow() === p}">${l}</button>`).join('')}
+        ${Object.entries({ all: 'All six', card: 'Card only', wallets: 'Wallets + card', none: 'All off' }).map(([p, l]) => `<button type="button" data-preset="${p}" aria-pressed="${presetNow() === p}">${l}</button>`).join('')}
       </div>
+      ${S.cfg.on.klarna ? `
+      <div class="ds-field is-stack" role="group" aria-labelledby="dl-klarna">
+        <span class="ds-row-l"><span class="ds-label" id="dl-klarna">Pay in 4 on orders</span><span class="ds-hint">Klarna allows ${D.money(D.klarnaFloor).replace('.00', '')} to ${D.money(D.klarnaCeil).replace('.00', '')}. Bigger orders need a financing partner.</span></span>
+        <div class="ds-range">
+          <label><span>From</span><span class="ds-money"><span aria-hidden="true">$</span><input id="k-min" type="number" inputmode="numeric" data-cfg="klarnaMin" min="${D.klarnaFloor / 100}" max="${D.klarnaCeil / 100}" step="5" value="${D.klarnaMin / 100}" aria-label="Pay in 4 from, in dollars"></span></label>
+          <label><span>To</span><span class="ds-money"><span aria-hidden="true">$</span><input id="k-max" type="number" inputmode="numeric" data-cfg="klarnaMax" min="${D.klarnaFloor / 100}" max="${D.klarnaCeil / 100}" step="5" value="${D.klarnaMax / 100}" aria-label="Pay in 4 up to, in dollars"></span></label>
+        </div>
+      </div>` : ''}
       ${S.cfg.on.paypal ? seg('paypalIn', 'PayPal shows in', { express: 'Express', list: 'List' }, S.cfg.paypalIn) : ''}
       ${seg('ineligible', 'Methods an order can’t use', { show: 'Greyed', hide: 'Hidden' }, S.cfg.ineligible, { hint: 'Say, Klarna over its limit' })}
       ${S.cfg.on.google ? seg('gpayIos', 'Google Pay on iPhone', { hide: 'Hide', show: 'Show' }, S.cfg.gpayIos) : ''}`;
@@ -860,7 +877,7 @@
     const merchant = `
         ${devGroup('Payment methods', methods, 'One ordered list. Wallets go to the express row, the rest to the payment list.')}
         ${devGroup('Checkout fields', `${seg('phone', 'Phone number', { required: 'Required', optional: 'Optional' }, S.cfg.phone)}${seg('b2b', 'Business buyers', { on: 'Offer', off: 'Off' }, S.cfg.b2b, { hint: 'Company, PO, tax-exempt' })}`)}
-        ${devGroup('Risk rules', `${seg('tds', 'Ask for 3-D Secure', TDS, S.cfg.tds, { stack: true, hint: 'Moves fraud liability to the bank' })}${seg('avs', 'ZIP doesn’t match the card', AVS, S.cfg.avs, { stack: true, hint: 'A strong stolen-card signal' })}${seg('achHold', 'Ship bank payments after they clear', ACH_HOLD, S.cfg.achHold, { stack: true, hint: 'Avoids shipping goods that bounce' })}`)}
+        ${devGroup('Risk rules', `${seg('tds', 'Ask for 3-D Secure', TDS, S.cfg.tds, { stack: true, hint: 'Moves fraud liability to the bank' })}${seg('cvv', 'Security code doesn’t match', CVV, S.cfg.cvv, { stack: true, hint: 'The card may not be in the buyer’s hands' })}${seg('avs', 'ZIP doesn’t match the card', AVS, S.cfg.avs, { stack: true, hint: 'A strong stolen-card signal' })}${seg('review', 'Review big orders before they ship', REVIEW, S.cfg.review, { stack: true, hint: 'Someone on your team checks them first' })}${seg('achHold', 'Ship bank payments after they clear', ACH_HOLD, S.cfg.achHold, { stack: true, hint: 'Avoids shipping goods that bounce' })}`)}
         ${devGroup('Brand', brand)}`;
     const scenario = `
         ${devGroup('Order', seg('order', 'Products', PRODUCTS, S.key, { attr: 'data-order' }), `Promo code to try: <b>${S.cfg.theme === 'larkspur' ? 'LARKSPUR10' : 'NORTHWIND10'}</b>`)}
@@ -994,8 +1011,8 @@
           ? [['Today', 'Two small deposits sent to your account'], ['Within 10 days', 'Confirm them from our email'], ['Then', 'Your order ships once it clears']]
           : [['Today', `${m(D.total)} debit submitted`], ['In 3–5 business days', 'Your bank clears the payment'], ['Then', 'Your order ships']])
         : p.via === 'klarna' ? [['Today', `${m(D.klarna.first)} paid with Klarna`], ['Ships', eta], ['Every 2 weeks', `3 × ${m(D.klarna.rest)} to Klarna`]]
-        : [['Today', `${m(D.total)} held on ${p.label}`], ['Ships', eta], ['When it ships', `Charged as ${st.name}`]];
-      return `<div class="next-steps"><p class="sub-title" id="ns-title">What happens next</p><div class="ns-track"><span class="ns-line" aria-hidden="true"></span><ol aria-labelledby="ns-title">${steps.map(([w, t], i) => `<li class="${i ? '' : 'is-done'}"><span class="ns-dot" aria-hidden="true">${i ? '' : svg('check')}</span><span class="ns-text"><b>${w}</b><span>${t}</span></span></li>`).join('')}</ol></div></div>`;
+        : [['Today', `${m(D.total)} held on ${p.label}`], ...(bigOrder(D) ? [['Within 2 hours', 'Our team checks orders this size']] : []), ['Ships', eta], ['When it ships', `Charged as ${st.name}`]];
+      return `<div class="next-steps"><p class="sub-title" id="ns-title">What happens next</p><div class="ns-track" style="--n:${steps.length}"><span class="ns-line" aria-hidden="true"></span><ol aria-labelledby="ns-title">${steps.map(([w, t], i) => `<li class="${i ? '' : 'is-done'}"><span class="ns-dot" aria-hidden="true">${i ? '' : svg('check')}</span><span class="ns-text"><b>${w}</b><span>${t}</span></span></li>`).join('')}</ol></div></div>`;
     };
 
     const sheet = S.cfg.page === 'loading' ? skeleton()
@@ -1482,7 +1499,7 @@
       fx(() => tick(sel, prev));
     }
     if (t.dataset.accent !== undefined) return;   // the colour input applies on 'input'
-    if (t.dataset.cfg) { S.cfg[t.dataset.cfg] = t.value; if (t.dataset.cfg === 'theme') S.cfg.accent = ''; if (t.dataset.cfg === 'fill' || t.dataset.cfg === 'data') { S.values = {}; S.errors = {}; S.noCapture = true; } resetFlow(); render(); return; }
+    if (t.dataset.cfg) { S.cfg[t.dataset.cfg] = t.value; if (t.dataset.cfg === 'fill' || t.dataset.cfg === 'data') { S.values = {}; S.errors = {}; S.noCapture = true; } resetFlow(); render(t.type === 'number' ? '#' + t.id : undefined); return; }
     if (t.id === 'country') {
       captureValues(); S.country = t.value; S.noCapture = true;
       const s = CO().sample, filled = S.cfg.fill === 'filled';
@@ -1550,6 +1567,30 @@
   });
   // Phone sheet: it follows the finger 1:1, resists upward, and a flick or a long pull dismisses it.
   const rubber = (x, d) => (x * d * .55) / (d + .55 * Math.abs(x));
+  // Setup list: drag a row by its grip to reorder. The row follows the pointer 1:1, neighbours slide aside, the order commits on release.
+  // The up/down arrows stay for keyboard and screen-reader users.
+  document.addEventListener('pointerdown', e => {
+    const g = e.target.closest('.ds-grip'); if (!g || e.button) return;
+    const li = g.closest('li'), list = li.parentElement, items = [...list.children], from = items.indexOf(li);
+    const rects = items.map(x => x.getBoundingClientRect()), y0 = e.clientY, h = rects[from].height;
+    const lo = rects[0].top - rects[from].top, hi = rects[items.length - 1].bottom - rects[from].bottom;
+    let to = from;
+    e.preventDefault(); g.setPointerCapture(e.pointerId); list.classList.add('is-sorting'); li.classList.add('is-dragging');
+    const move = ev => {
+      const dy = Math.min(hi, Math.max(lo, ev.clientY - y0)); li.style.transform = `translateY(${dy}px)`;
+      const mid = rects[from].top + h / 2 + dy;
+      to = items.filter((x, i) => i !== from && rects[i].top + rects[i].height / 2 < mid).length;
+      items.forEach((x, i) => { if (x !== li) x.style.transform = i > from && i <= to ? `translateY(${-h}px)` : i < from && i >= to ? `translateY(${h}px)` : ''; });
+    };
+    const up = () => {
+      g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
+      items.forEach(x => { x.style.transform = ''; }); list.classList.remove('is-sorting'); li.classList.remove('is-dragging');
+      if (to === from) return;
+      const o = S.cfg.order, [id] = o.splice(from, 1); o.splice(to, 0, id);
+      resetFlow(); render(); announce(`${META[id].name} moved to position ${to + 1} of ${o.length}`);
+    };
+    g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+  });
   let drag = null;
   app.addEventListener('pointerdown', e => {
     const d = e.target.closest('.dialog');

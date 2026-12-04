@@ -86,8 +86,10 @@ function makeData(orderKey, opts = {}) {
   const base = Math.floor(total / 4);
   const klarna = { first: total - base * 3, rest: base };
 
-  // Pay in 4 range for this merchant (sample values, confirm with Klarna).
-  const klarnaMin = 3500, klarnaMax = 150000;
+  // Pay in 4 range: Klarna allows $35 to $1,500 (sample values, confirm with Klarna); the merchant can narrow it inside that.
+  const KLARNA_FLOOR = 3500, KLARNA_CEIL = 150000;
+  const cents = (v, d) => { const n = Math.round(parseFloat(v) * 100); return Number.isFinite(n) ? Math.min(KLARNA_CEIL, Math.max(KLARNA_FLOOR, n)) : d; };
+  const klarnaMin = cents(opts.klarnaMin, KLARNA_FLOOR), klarnaMax = Math.max(klarnaMin, cents(opts.klarnaMax, KLARNA_CEIL));
   const klarnaOk = domestic && total >= klarnaMin && total <= klarnaMax;   // Pay in 4 here is for US addresses
 
   console.assert(subtotal - discount + shipping + tax === total, 'total adds up');
@@ -96,5 +98,5 @@ function makeData(orderKey, opts = {}) {
 
   const money = c => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return { country, domestic, merchant, items, units, shippingOptions, selectedShipping, taxRateBp, taxShip, buyer, card, known,
-           promo, discount, subtotal, tax, shipping, total, importEst, importName, klarna, klarnaMin, klarnaMax, klarnaOk, money };
+           promo, discount, subtotal, tax, shipping, total, importEst, importName, klarna, klarnaMin, klarnaMax, klarnaFloor: KLARNA_FLOOR, klarnaCeil: KLARNA_CEIL, klarnaOk, money };
 }

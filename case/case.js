@@ -16,18 +16,18 @@
 
   // ---------- 1. stage scrubber ----------
   const STAGES = [
-    { url: '../prototype/wireframes/', when: '3 Dec · morning', title: 'Wireframe',
+    { url: '../prototype/wireframes/', when: '3 Dec, morning', title: 'Wireframe',
       text: 'Grey boxes with real rules. The merchant configurator was there from the first hour.',
-      points: ['Express row, then contact, delivery, payment', 'Toggle, reorder and preset the six methods', 'Placement rules for 0, 1, 2–3 and 4+ methods'] },
-    { url: '../prototype/directions/', when: '3 Dec · afternoon', title: 'Three directions',
+      points: ['Express row, then contact, delivery, payment', 'Toggle, reorder and preset the six methods', 'Placement rules for 0, 1, 2 to 3, and 4 or more methods'] },
+    { url: '../prototype/directions/', when: '3 Dec, afternoon', title: 'Three directions',
       text: 'Same wireframe and data, three looks. Only type, surfaces and the summary change.',
-      points: ['A: a secure, ledger-like layer', 'B: calm surfaces and a quiet hierarchy', 'C: a bolder, branded take', 'B with A’s secure layer won'] },
-    { url: '../prototype/directions/ab.html', when: '3 Dec · evening', title: 'Static design',
+      points: ['A: a secure, ledger-like layer', 'B: calm surfaces and a quiet hierarchy', 'C: a bolder, branded take', 'B with the secure layer from A won'] },
+    { url: '../prototype/directions/ab.html', when: '3 Dec, evening', title: 'Static design',
       text: 'The merged direction before motion. The dark money card first appears here.',
       points: ['Dark money card with the statement line', 'Hints that say what happens next', 'Desktop 1512 and phone 390'] },
-    { url: LIVE + '#order=4&fill=filled', when: '4 Dec · final', title: 'Live checkout',
+    { url: LIVE + '#order=4&fill=filled', when: '4 Dec, final', title: 'Live checkout',
       text: 'Every state, method and risk rule, with motion. Open the setup panel to change any of it.',
-      points: ['Approve, decline, 3-D Secure, timeout, blocked window', 'Merchant risk rules and a second brand', 'Dark mode, reduced motion, forced colours'] },
+      points: ['Approve, decline, 3-D Secure and timeout', 'Merchant risk rules and a second brand', 'Dark mode, reduced motion, forced colours'] },
   ];
   const stageFrame = $('#stage .frame'), stageIfr = $('iframe', stageFrame), note = $('.stage-note');
   let stage = 0, device = 'desktop';

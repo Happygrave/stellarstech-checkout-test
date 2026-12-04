@@ -26,18 +26,18 @@
 <!-- HERO -->
 <section class="hero wrap">
   <h1>A checkout that names the charge<br>before it happens</h1>
-  <p class="lead">A hosted checkout for a US payment platform positioned as the risk-conscious alternative to Stripe. Two days, one designer, AI as the team.</p>
+  <p class="lead">A hosted checkout for a US payment platform positioned as the risk-conscious alternative to Stripe. I designed and built it in two days, with AI agents doing research, code and review under my direction.</p>
   <dl class="meta">
     <div><dt>For</dt><dd>Stellars Tech · Senior Product Designer test task</dd></div>
-    <div><dt>When</dt><dd>3–4 Dec 2026</dd></div>
+    <div><dt>When</dt><dd>3 to 4 Dec 2026</dd></div>
     <div><dt>Tools</dt><dd>Claude Code, Figma, vanilla JS, Vercel</dd></div>
   </dl>
 
   <div class="tldr">
     <ol>
-      <li><b>Problem.</b> The old checkout led with the card, made CVV optional, used placeholders as labels, disabled Pay without saying why, and hid tax. For a platform that sells on risk, the buyer saw none of it.</li>
-      <li><b>Insight.</b> Stripe's default already is a list of radio cards, so layout can't be the difference. Trust can: "I don't recognise this charge" drives friendly-fraud chargebacks.</li>
-      <li><b>Bet.</b> Show the buyer the exact statement line, and when they'll be charged, before they pay. Build everything else around that card.</li>
+      <li><b>Problem.</b> The old checkout led with the card, made CVV optional, used placeholders as labels, disabled Pay without saying why, and hid tax. The platform sells itself on handling risk, yet none of that reached the buyer.</li>
+      <li><b>Insight.</b> Stripe's default already is a list of radio cards, so layout alone wouldn't set this one apart. Trust might. Many friendly-fraud chargebacks start with a buyer who doesn't recognise a charge on their statement.</li>
+      <li><b>Bet.</b> Show the buyer the exact statement line, and when they'll be charged, before they pay, and build the rest of the page around that card.</li>
     </ol>
   </div>
 
@@ -49,7 +49,7 @@
         <div class="ic-row"><svg class="ic-logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="currentColor"/><path d="M16 5.5l5.2 13.2L16 16.4l-5.2 2.3z" fill="#fff"/><path d="M16 16.4l5.2 2.3L16 26.5l-5.2-7.8z" fill="#fff" fill-opacity=".38"/></svg><span><span class="mono">NORTHWIND*SUPPLY</span><small>Visa •• 1111</small></span><b class="num">$1,348.80</b></div>
       </div>
     </div>
-    <figcaption>The card the whole page is built around.</figcaption>
+    <figcaption>This card came first. The rest of the page is arranged around it.</figcaption>
   </figure>
 </section>
 
@@ -58,40 +58,40 @@
   <div class="wrap">
     <p class="kicker">Step by step</p>
     <h2 id="process-h">How I got there</h2>
-    <p class="sec-lead">Each step ended in an artifact I approved before starting the next.</p>
+    <p class="sec-lead">I didn't start a step until I had approved the artifact from the one before.</p>
 
     <ol class="steps">
       <li><span class="step-n">1</span><div>
-        <h3>Audit the brief as a list of risks</h3>
-        <p>No access to the company before the deadline, so I wrote 11 working assumptions, each with what changes if it's wrong.</p>
-        <p class="find"><b>Decided:</b> design for a US merchant first; anything else is a setting, not a branch.</p></div></li>
+        <h3>Read the brief as a list of risks</h3>
+        <p>I couldn't ask the company anything before the deadline, so I wrote 11 working assumptions, each with what changes if it's wrong.</p>
+        <p class="find"><b>Decided:</b> design for a US merchant first and treat other countries as settings.</p></div></li>
       <li><span class="step-n">2</span><div>
-        <h3>Research, then attack the research</h3>
-        <p>Five research tracks (checkout UX, methods, competitors, risk, the company), then one agent whose only job was to find holes in the other five.</p>
-        <p class="find"><b>Decided:</b> my radio cards weren't a differentiator. The difference had to come from "what happens next" hints, calm risk states and motion.</p></div></li>
+        <h3>Research, then a critic</h3>
+        <p>Five research tracks (checkout UX, methods, competitors, risk, the company), then a sixth agent that only looked for holes in the other five.</p>
+        <p class="find"><b>Decided:</b> radio cards alone wouldn't make this different from Stripe. That had to come from hints about what happens next, calmer risk states and motion.</p></div></li>
       <li><span class="step-n">3</span><div>
-        <h3>Contract before pixels</h3>
-        <p>One module per method (header, body, legal, Pay, nine states) and placement rules for 0, 1, 2–3 and 4+ methods. The wireframe shipped with a live configurator, so modularity could be tested, not claimed.</p>
-        <p class="find"><b>Decided:</b> the merchant manages one ordered list; the page places it.</p></div></li>
+        <h3>Write the module rules first</h3>
+        <p>One module per method (header, body, legal, Pay, nine states) and placement rules for 0, 1, 2 to 3, and 4 or more methods. The wireframe had a working configurator from the start, so anyone could test the rules by toggling methods.</p>
+        <p class="find"><b>Decided:</b> the merchant keeps one ordered list and the page decides where each method goes.</p></div></li>
       <li><span class="step-n">4</span><div>
         <h3>Three directions, one merge</h3>
-        <p>Same data, three looks, compared at desktop and phone.</p>
-        <p class="find"><b>Decided:</b> B's calm surfaces plus A's secure layer. The dark money card came out of the merge.</p></div></li>
+        <p>I put three looks on the same data and compared them at desktop and phone sizes.</p>
+        <p class="find"><b>Decided:</b> B's calm surfaces with A's secure layer. The dark money card came out of combining them.</p></div></li>
       <li><span class="step-n">5</span><div>
-        <h3>Code it, every state</h3>
-        <p>Real order maths in cents, a merchant setup panel, and every outcome per method: approve, decline, 3-D Secure, timeout.</p>
-        <p class="find"><b>Decided:</b> a prototype that fails properly beats a polished happy path.</p></div></li>
+        <h3>Code every state</h3>
+        <p>The prototype does order maths in cents, has a merchant setup panel, and plays out approve, decline, 3-D Secure and timeout for each method.</p>
+        <p class="find"><b>Decided:</b> failure states get as much design time as the happy path, because that's where buyers lose trust.</p></div></li>
       <li><span class="step-n">6</span><div>
-        <h3>Motion with a job</h3>
-        <p>Audited against Emil Kowalski's and Apple's motion principles, then rebuilt: blocks glide instead of jumping, figures roll, the Pay button carries its own progress.</p>
-        <p class="find"><b>Decided:</b> if a motion doesn't explain cause and effect, it goes.</p></div></li>
+        <h3>Motion that explains</h3>
+        <p>Audited against Emil Kowalski's and Apple's motion principles, then rebuilt it so blocks glide instead of jumping, figures roll, and the Pay button shows its own progress.</p>
+        <p class="find"><b>Decided:</b> I cut any motion that didn't show what caused a change.</p></div></li>
       <li><span class="step-n">7</span><div>
         <h3>Blind review, three rounds</h3>
         <p>Six AI reviewers with fixed roles and rubrics: phone buyer, merchant, Head of Design, payments PM, front-end engineer, browser QA.</p>
-        <p class="find"><b>Decided:</b> treat scores as noise and findings as the fix list; reject findings I could argue against.</p></div></li>
+        <p class="find"><b>Decided:</b> read the scores as a rough trend, fix the findings I could verify, and push back on the ones I disagreed with.</p></div></li>
     </ol>
 
-    <h3 class="sub" id="stages">The artifacts, still running</h3>
+    <h3 class="sub" id="stages">The artifacts (all still running)</h3>
     <div class="scrub" role="group" aria-label="Choose a stage">
       <div class="scrub-track" role="radiogroup" aria-label="Stage">
         <button role="radio" aria-checked="true" data-stage="0"><span class="n">01</span>Wireframe</button>
@@ -125,43 +125,43 @@
 <section class="sec" id="decisions" aria-labelledby="decisions-h">
   <div class="wrap">
     <p class="kicker">Key decisions</p>
-    <h2 id="decisions-h">Seven decisions and what they cost</h2>
-    <p class="sec-lead">Each opens the live checkout in that exact state.</p>
+    <h2 id="decisions-h">Seven decisions and their trade-offs</h2>
+    <p class="sec-lead">Each button opens the live checkout in the state described.</p>
 
     <div class="cards">
       <article class="card">
         <h3>Name the charge before it happens</h3>
-        <p>Total, timing ("held now, charged when it ships") and the statement line, in one card above Pay.</p>
+        <p>The total, when it's charged ("held now, charged when it ships") and the statement line sit in one card above Pay.</p>
         <p class="trade"><b>Cost</b> One more block before Pay.</p>
         <button class="see" data-see="order=4&fill=filled">See it live</button>
       </article>
       <article class="card">
         <h3>One module, one ordered list</h3>
-        <p>Wallets go to the express row, the rest to the list. Try 0, 1 or 6 methods; the page follows its rules.</p>
+        <p>Wallets go to the express row, the rest to the list. You can try 0, 1 or 6 methods and watch the layout adjust.</p>
         <p class="trade"><b>Cost</b> Methods feel less bespoke.</p>
         <button class="see" data-see="order=4&fill=filled&panel=1">See it live</button>
       </article>
       <article class="card">
         <h3>Hide what this order can't use</h3>
-        <p>A $2,455 order doesn't show Pay in 4. Fewer options means a faster choice (Hick's law). Greyed-out-with-reason is a merchant setting.</p>
-        <p class="trade"><b>Cost</b> Buyers may not learn Klarna exists.</p>
+        <p>A $2,455 order doesn't show Pay in 4. Fewer options make the choice quicker (Hick's law). Merchants can switch to showing it greyed out with a reason.</p>
+        <p class="trade"><b>Cost</b> Some buyers won't find out Klarna is available on smaller orders.</p>
         <button class="see" data-see="order=11&fill=filled">See it live</button>
       </article>
       <article class="card">
         <h3>3-D Secure is the bank's page</h3>
-        <p>The challenge comes from the issuer, so it looks like the issuer's page inside our sheet, not like ours.</p>
+        <p>The challenge comes from the issuer, so it's styled as the issuer's page inside our sheet.</p>
         <p class="trade"><b>Cost</b> One more step when the bank asks.</p>
         <button class="see" data-see="order=4&fill=filled&outcome=3ds&auto=pay">See it live</button>
       </article>
       <article class="card">
         <h3>Every failure says "you weren't charged"</h3>
-        <p>A decline offers another card or method; a timeout promises no double charge and a way to check again.</p>
+        <p>A decline offers another card or method. A timeout says the buyer won't be charged twice and lets them check again.</p>
         <p class="trade"><b>Cost</b> More copy in failure states.</p>
         <button class="see" data-see="order=4&fill=filled&outcome=decline&auto=pay">See it live</button>
       </article>
       <article class="card">
         <h3>Bank payments: link first, type second</h3>
-        <p>Instant bank login by default, manual numbers as a fallback, the mandate in plain words.</p>
+        <p>Instant bank login is the default and typing account numbers is the fallback. The mandate is written in plain words.</p>
         <p class="trade"><b>Cost</b> A third-party login step.</p>
         <button class="see" data-see="order=4&fill=filled&pay=bank">See it live</button>
       </article>
@@ -179,14 +179,14 @@
 <section class="sec" id="motion" aria-labelledby="motion-h">
   <div class="wrap">
     <p class="kicker">Motion</p>
-    <h2 id="motion-h">Every motion explains a change</h2>
-    <p class="sec-lead">The live checkout at phone size, one interaction per loop. Every press answers within 400 ms (Doherty threshold); reduced motion keeps the meaning and drops the movement.</p>
+    <h2 id="motion-h">Motion that shows what changed</h2>
+    <p class="sec-lead">Each loop is the live checkout at phone size, repeating one interaction. Every press gets a response within 400 ms (the Doherty threshold). With reduced motion on, changes still show, just without the movement.</p>
     <div class="reel">
-      <figure class="clip"><div class="phone"><iframe title="Totals roll when shipping changes" data-demo="total" tabindex="-1"></iframe></div><figcaption><b>Totals roll</b> so you see what changed and by how much.</figcaption></figure>
-      <figure class="clip"><div class="phone"><iframe title="Switching payment methods" data-demo="method" tabindex="-1"></iframe></div><figcaption><b>Methods open in place;</b> Pay renames itself to the action.</figcaption></figure>
+      <figure class="clip"><div class="phone"><iframe title="Totals roll when shipping changes" data-demo="total" tabindex="-1"></iframe></div><figcaption><b>Totals roll</b> so you can see what changed and by how much.</figcaption></figure>
+      <figure class="clip"><div class="phone"><iframe title="Switching payment methods" data-demo="method" tabindex="-1"></iframe></div><figcaption><b>Methods open in place,</b> and the Pay button relabels itself.</figcaption></figure>
       <figure class="clip"><div class="phone"><iframe title="Card number input" data-demo="card" tabindex="-1"></iframe></div><figcaption><b>Card input</b> groups by brand and resizes CVV.</figcaption></figure>
       <figure class="clip"><div class="phone"><iframe title="Pay button states" data-demo="pay" tabindex="-1"></iframe></div><figcaption><b>Pay becomes the progress,</b> then the result.</figcaption></figure>
-      <figure class="clip"><div class="phone"><iframe title="Errors on submit" data-demo="errors" tabindex="-1"></iframe></div><figcaption><b>Errors</b> glide to the first problem.</figcaption></figure>
+      <figure class="clip"><div class="phone"><iframe title="Errors on submit" data-demo="errors" tabindex="-1"></iframe></div><figcaption><b>Errors</b> scroll you to the first problem.</figcaption></figure>
       <figure class="clip"><div class="phone"><iframe title="Wallet sheet on phone" data-demo="sheet" tabindex="-1"></iframe></div><figcaption><b>The sheet</b> follows the finger and can be caught mid-flight.</figcaption></figure>
     </div>
   </div>
@@ -197,7 +197,7 @@
   <div class="wrap">
     <p class="kicker">Review</p>
     <h2 id="eval-h">What three review rounds changed</h2>
-    <p class="sec-lead">The same build scored up to 3 points apart between runs, so I read the scores as a trend and acted on verified findings.</p>
+    <p class="sec-lead">The same build scored up to 3 points apart between runs, so I treated the scores as a rough trend and acted on findings I could reproduce.</p>
 
     <div class="chart-wrap">
       <div class="chart-head">
@@ -218,10 +218,10 @@
     </div>
 
     <ol class="rounds">
-      <li><b>Round 1 → 2.</b> Locked the form while a payment is in flight (QA switched methods mid-charge); framed 3-D Secure as the issuer's page; added the ZIP-mismatch rule.</li>
-      <li><b>Round 2 → 3.</b> Added an error summary; sent the 3-D Secure code to the bank's phone, not the typed one; ZIP mismatch holds for review by default.</li>
-      <li><b>After round 3.</b> Pinned the phone total; "Will appear as" before paying, "Pending" only after; business buyer fields (company, PO, tax-exempt).</li>
-      <li><b>Rejected.</b> A flag to drop the wallet hover for brand rules. I kept it and moved the effect outside the button's artwork.</li>
+      <li><b>Round 1 → 2.</b> QA switched methods in the middle of a charge, so I locked the form while a payment is in flight. I also framed 3-D Secure as the issuer's page and added a rule for ZIP mismatches.</li>
+      <li><b>Round 2 → 3.</b> Added an error summary. The 3-D Secure code now goes to the phone the bank has on file, not the one the buyer typed, and a ZIP mismatch holds the order for review by default.</li>
+      <li><b>After round 3.</b> Pinned the total on phones, changed the statement label to "Will appear as" before paying and "Pending" only after, and added fields for business buyers (company, PO number, tax exemption).</li>
+      <li><b>Pushed back.</b> One reviewer said the wallet hover broke brand rules. I kept the hover and moved the effect outside the button artwork, which the rules allow.</li>
     </ol>
   </div>
 </section>
@@ -230,10 +230,10 @@
 <section class="sec" id="next" aria-labelledby="next-h">
   <div class="wrap">
     <p class="kicker">Next</p>
-    <h2 id="next-h">How I'd prove the bet</h2>
+    <h2 id="next-h">How I'd test the bet</h2>
     <div class="next">
-      <div><h3>Measure</h3><p>"Unrecognised" chargebacks per 1,000 orders before and after the statement line. Plus conversion by method, 3-D Secure drop-off and decline recovery.</p></div>
-      <div><h3>Test with buyers</h3><p>Five moderated phone sessions on the money card: do buyers read the statement line, and does it change their confidence?</p></div>
+      <div><h3>Measure</h3><p>"Unrecognised" chargebacks per 1,000 orders before and after the statement line. I'd also watch conversion by method, 3-D Secure drop-off and how many declined buyers pay another way.</p></div>
+      <div><h3>Test with buyers</h3><p>Five moderated phone sessions on the money card. I want to know whether buyers read the statement line and whether it makes them more confident to pay.</p></div>
       <div><h3>A/B the hiding rule</h3><p>Hidden vs greyed-with-reason for methods outside the order's limits, on orders near the limit.</p></div>
       <div><h3>Components</h3><p>Method, Express slot and Field as Figma components with every state, matching the contract in code.</p></div>
     </div>

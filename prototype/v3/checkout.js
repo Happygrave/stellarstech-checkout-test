@@ -389,6 +389,13 @@
         let a = n.pk, base = [0, 0]; while (a) { if (moved.has(a)) { base = moved.get(a); break; } a = N.get(a) && N.get(a).pk; }
         moved.set(k, [dx, dy]);
         if (pin && n.el.matches(pin)) return;
+        if (n.el.matches('.dialog') && Math.abs(x.r.height - s.height) > 1) {
+          // a dialog that changes size grows or shrinks as one box; what is inside stays where it lands
+          n.el.style.overflow = 'clip';
+          const h = n.el.animate([{ height: x.r.height + 'px' }, { height: s.height + 'px' }], { duration: T.layout, easing: SMOOTH });
+          h.onfinish = h.oncancel = () => { n.el.style.overflow = ''; };
+        }
+        if (n.el.parentElement && n.el.parentElement.closest('.dialog')) { if (x.c && n.c && x.c.join() !== n.c.join()) n.el.animate([{ backgroundColor: x.c[0], borderColor: x.c[1], color: x.c[2] }, { backgroundColor: n.c[0], borderColor: n.c[1], color: n.c[2] }], { duration: 220, easing: 'ease' }); return; }
         const rx = dx - base[0], ry = dy - base[1];
         if (lift.has(k) && (Math.abs(rx) > .5 || Math.abs(ry) > .5)) {
           n.el.style.zIndex = '2';
@@ -848,6 +855,7 @@
     const prevLines = lineMap();
     const prevTotal = S.lastTotal, prevStatus = S.lastStatus;
     const instant = S.instant; S.instant = false;
+    tiltFlat();   // a tilted card would be measured tilted, and its rows would glide down onto the flat one
     const before = !firstRender && !instant && !still ? measure() : null;
     const wasPlaced = !!S.lastPlaced; S.lastPlaced = !!S.placed; S.lastLook = S.cfg.page + '|' + S.cfg.theme + '|' + S.cfg.mode;
     const devScroll = $('.dev-body') ? $('.dev-body').scrollTop : 0;
@@ -1145,6 +1153,12 @@
     if (!tgt) return;
     const t = tgt.getBoundingClientRect(), top = t.top;
     if (top + t.height < 0 || top > innerHeight) return;
+    // the line is already where it belongs (desktop: the same card): it stays put and only its status changes
+    if (tgt.closest('.side')) {
+      const meta = tgt.querySelector('.stmt-meta');
+      if (meta) anim(meta, [{ opacity: 0, filter: 'blur(2px)' }, { opacity: 1, filter: 'blur(0px)' }], { duration: 320, delay: 200, easing: 'ease', fill: 'backwards' });
+      return;
+    }
     const pad = 10, g = document.createElement('div');
     g.className = 'due stmt-fly'; g.setAttribute('aria-hidden', 'true'); g.innerHTML = from.html;
     g.style.cssText = `left:${from.r.left - pad}px; top:${from.r.top - pad}px; width:${from.r.width + pad * 2}px; padding:${pad}px; transform-origin:${pad}px ${pad}px`;
@@ -1529,6 +1543,11 @@
   // when the mouse leaves. Off for touch, reduced motion, and while a payment or dialog is in progress.
   const TILT = 3.5, tilt = { el: null, tx: 0, ty: 0, x: 0, y: 0, vx: 0, vy: 0, raf: 0, t: 0 };
   const tiltOk = () => !RM.matches && S.status === 'idle' && !S.dialog;
+  function tiltFlat() {
+    const c = tilt.el; if (!c) return;
+    cancelAnimationFrame(tilt.raf); tilt.raf = 0; tilt.t = 0; tilt.el = null; tilt.x = tilt.y = tilt.vx = tilt.vy = tilt.tx = tilt.ty = 0;
+    c.style.transform = ''; c.style.boxShadow = ''; c.style.setProperty('--sh', 0);
+  }
   const tiltPaint = () => {
     const c = tilt.el; if (!c || !c.isConnected) { tilt.el = null; tilt.raf = 0; return; }
     const { x, y } = tilt, mag = Math.min(1, Math.hypot(x, y));

@@ -967,13 +967,13 @@ function makeData(orderKey, opts = {}) {
   const grow = el => {
     if (!el || RM.matches) return;
     const cs = getComputedStyle(el), h = el.offsetHeight;
-    el.style.overflow = 'clip';
+    el.style.overflow = 'visible clip';
     el.animate([{ height: '0px', marginTop: '0px', opacity: 0 }, { height: h + 'px', marginTop: cs.marginTop, opacity: 1 }], { duration: T.layout, easing: SMOOTH }).onfinish = () => { el.style.overflow = ''; };
   };
   const shrink = (el, done) => {
     if (!el || RM.matches) return done();
     const cs = getComputedStyle(el);
-    el.style.overflow = 'clip';
+    el.style.overflow = 'visible clip';
     const a = el.animate([{ height: el.offsetHeight + 'px', marginTop: cs.marginTop, opacity: 1 }, { height: '0px', marginTop: '0px', opacity: 0 }], { duration: T.base + 60, easing: SMOOTH, fill: 'forwards' });
     a.onfinish = a.oncancel = done;
   };
@@ -1126,7 +1126,7 @@ function makeData(orderKey, opts = {}) {
         overlay(x, 160, false);
         twin.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 60, easing: 'ease', fill: 'backwards' });
         if (Math.abs(x.r.height - twin.r.height) > 1) {
-          const keep = twin.el.style.overflow; twin.el.style.overflow = 'clip';
+          const keep = twin.el.style.overflow; twin.el.style.overflow = 'visible clip';
           const h = twin.el.animate([{ height: x.r.height + 'px' }, { height: twin.r.height + 'px' }], { duration: D_MOVE, easing: SMOOTH });
           h.onfinish = h.oncancel = () => { twin.el.style.overflow = keep; };
         }
@@ -1134,7 +1134,7 @@ function makeData(orderKey, opts = {}) {
       }
       // in a column: the old block keeps its height, then closes it while fading
       const w = document.createElement('div'); w.className = 'is-ghost'; w.setAttribute('aria-hidden', 'true');
-      w.style.cssText = `display:flow-root; overflow:clip; pointer-events:none; height:${x.r.height}px; margin-top:${x.mt}; margin-bottom:${x.mb}; mask-image:linear-gradient(#000 calc(100% - 24px), transparent)`;
+      w.style.cssText = `display:flow-root; overflow:visible clip; pointer-events:none; height:${x.r.height}px; margin-top:${x.mt}; margin-bottom:${x.mb}; mask-image:linear-gradient(#000 calc(100% - 24px), transparent); mask-repeat:repeat-x; mask-clip:no-clip`;
       el.style.margin = '0'; el.style.width = x.r.width + 'px';
       w.appendChild(el);
       if (after) after.after(w); else before.before(w);
@@ -1155,12 +1155,12 @@ function makeData(orderKey, opts = {}) {
         const cs = getComputedStyle(el), g = gapOf(el.parentElement);
         const hasPrev = inFlow(el.previousElementSibling), hasNext = inFlow(el.nextElementSibling);
         const edge = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
-        const keep = el.style.overflow, keepMask = el.style.maskImage; el.style.overflow = 'clip'; el.style.maskImage = 'linear-gradient(#000 calc(100% - 24px), transparent)';
+        const keep = el.style.overflow, keepMask = el.style.maskImage; el.style.overflow = 'visible clip'; el.style.maskImage = 'linear-gradient(#000 calc(100% - 24px), transparent)'; el.style.maskRepeat = 'repeat-x'; el.style.maskClip = 'no-clip';
         const a = el.animate([
           { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginTop: (hasPrev ? -g - edge : 0) + 'px', marginBottom: (!hasPrev && hasNext ? -g - edge : 0) + 'px' },
           { height: n.r.height + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginTop: cs.marginTop, marginBottom: cs.marginBottom }],
           { duration: span(n.r.height), easing: SMOOTH });
-        a.onfinish = a.oncancel = () => { el.style.overflow = keep; el.style.maskImage = keepMask; };
+        a.onfinish = a.oncancel = () => { el.style.overflow = keep; el.style.maskImage = keepMask; el.style.maskRepeat = ''; el.style.maskClip = ''; };
         el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 40, easing: EASE, fill: 'backwards' });
       } else {
         // the neighbours make room first, then it settles into the slot they left
@@ -1189,7 +1189,7 @@ function makeData(orderKey, opts = {}) {
         if (Math.abs(rx) > .5 || Math.abs(ry) > .5) n.el.animate([{ transform: `translate(${rx}px, ${ry}px)` }, { transform: 'translate(0, 0)' }], { duration: D_MOVE, easing: SMOOTH, composite: 'add' });
         if (n.el.matches(RESIZE) && Math.abs(x.r.width - s.width) > 1) n.el.animate([{ width: x.r.width + 'px' }, { width: s.width + 'px' }], { duration: D_MOVE, easing: SMOOTH });
         if (x.busy && !n.fixed && Math.abs(x.r.height - s.height) > 1 && flowOf(n.el.parentElement) === 'col') {
-          const keep = n.el.style.overflow; n.el.style.overflow = 'clip';
+          const keep = n.el.style.overflow; n.el.style.overflow = 'visible clip';
           const h = n.el.animate([{ height: x.r.height + 'px' }, { height: s.height + 'px' }], { duration: D_MOVE, easing: SMOOTH });
           h.onfinish = h.oncancel = () => { n.el.style.overflow = keep; };
         }
@@ -1883,7 +1883,7 @@ function makeData(orderKey, opts = {}) {
     }
     const s = sh.getBoundingClientRect(), from = Math.min(x.r.height, Math.max(s.height, innerHeight - s.top + 24));
     if (Math.abs(from - s.height) < 2) return;
-    sh.style.overflow = 'clip';
+    sh.style.overflow = 'visible clip';
     const a = sh.animate([{ height: from + 'px' }, { height: s.height + 'px' }], { duration: 520, easing: SMOOTH });
     a.onfinish = a.oncancel = () => { sh.style.overflow = ''; };
   }

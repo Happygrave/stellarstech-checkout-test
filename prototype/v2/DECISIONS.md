@@ -14,14 +14,37 @@
 | Contact → delivery → payment, with express wallets first | Wallet buyers skip the form entirely. Everyone else gives the details that drive tax and shipping before choosing how to pay. | One extra scroll for card buyers on phones. |
 | Pay label names the action ("Pay $1,348.80", "Continue to your bank", "Continue to Klarna") | The buyer knows what the press does before pressing it. | The label changes with the method, so it is announced politely. |
 | Ineligible methods are **hidden** by default (structure.md §3); "show greyed with reason" is a merchant setting | Fewer dead options at the moment of decision. | A buyer may not learn that Klarna exists for smaller orders. |
-| Google Pay hidden on iPhone by default | Safari buyers see Apple Pay. Two wallets that do the same job add a choice and no value. | Chrome-on-iOS users with Google Pay lose a shortcut. |
+| Google Pay hidden on iPhone by default; a merchant can show it | Safari buyers see Apple Pay. Two wallets that do the same job add a choice and no value. Google Pay does work in Safari (`isReadyToPay`), so it stays a setting. | Chrome-on-iOS users with Google Pay lose a shortcut by default. |
 | Card stays as a fallback if no enabled method works on the device | A checkout must never leave the buyer with nothing to pay with. | It overrides a "wallets only" preset on unsupported devices. |
+| ZIP mismatch holds the order for review by default (merchant can decline or allow) | Many issuers return a partial or no AVS result, so a hard decline turns away good buyers. A review hold keeps the risk signal without the friction. | A held order ships a little later. |
+| Phone required or optional is a merchant setting | Carriers want it for large deliveries; some merchants don't. | Optional phone means fewer delivery updates. |
 | ACH: the balance is checked when the account is linked; returns (R01) are handled after checkout | A real-time "insufficient funds" result only exists with a balance check. Later returns are emailed before anything ships. | The prototype shows the balance-check result, not the later return. |
 | Card: "Held now, charged when it ships" | It matches how card-not-present authorisations work. If shipping takes longer than ~7 days, the hold is re-authorised. | Re-authorisation can fail. That is a merchant-side state, out of scope here. |
 | 3-D Secure drawn as the issuer's page inside our sheet | In EMV 3DS the challenge comes from the issuer. Our frame only hosts it. | It is a stand-in, labelled as such. |
 | While a payment is in flight the form rests (`inert`, dimmed) | The order can't change under a charge. QA found a method switch mid-payment. | The buyer waits up to a few seconds. |
+| Errors: one summary above the form with links, plus a message at each field | The buyer sees how much is left at a glance; each field still says what to fix. The summary counts down and goes when nothing is left. | Two places say the same thing on a blank submit. |
+| On phones the total rides in the sticky order bar and in the Pay label; the full money card sits right above Pay | The amount is always in view, and the breakdown and statement line are read at the moment of paying. | The breakdown isn't seen before the payment step. |
+| Selected options use a border and the radio; the tinted surface is kept for the money card | One emphasised surface on the page, so the total reads first. | Selected rows are quieter. |
 | Second merchant (Larkspur) changes tokens only: accent, neutrals, radius, typeface (Figtree with Fraunces headings) | Shows how far a merchant can brand the page without forking components. | Layout and hierarchy stay the platform's. |
 | Appearance: Light (default), Dark, or System (follows the buyer's OS) is a merchant setting | The merchant's brand decides; System honours `prefers-color-scheme` live. Dark re-maps the same roles: the accent turns light and carries dark text. | Brand marks keep their own colours. |
+
+## Components and their states
+
+Every state below can be reached from the prototype's setup panel ("Result of the next payment", "Page", "Form", "Data") or by typing.
+
+| Component | States |
+|---|---|
+| Field | empty · focused · filled · invalid (message + summary entry) · valid on leave · disabled while paying |
+| Step header | numbered · complete (check, announced) |
+| Express wallet | idle · pressed · opening sheet · approved · failed (alert in the express row) · unavailable on device (hidden) |
+| Payment method | idle · hover · selected (body opens) · disabled with reason · hidden when ineligible (merchant setting) |
+| Card | brand detected (mark + announcement) · CVV sized to brand · number check · 3-D Secure (issuer frame) · declined · timeout |
+| Bank (ACH) | link with bank · manual entry with micro-deposits · linked · insufficient balance · details rejected · pending after order |
+| Pay in 4 (Klarna) | offered with schedule · ineligible by total or country · Klarna window · declined by Klarna |
+| PayPal | secure window · window blocked → continue in this tab · declined |
+| Pay button | idle (names the action) · processing · waiting on bank · approved · failed |
+| Money card | total so far (no address) · total due · statement line per method · order total after placing |
+| Page | ready · loading (skeleton) · expired session · order placed (per method) |
 
 ## Brand marks
 
@@ -50,6 +73,8 @@ Designed and built with AI assistance (Claude), openly. Research, the brief audi
 ## Known limits
 
 - Static prototype: there are no real SDKs, and the providers' windows are stand-ins.
+- US-first. Other countries show an import-duty estimate and US-dollar pricing; duties paid at checkout (DDP), local currencies and non-US address checks are out of scope.
+- Klarna decides eligibility per buyer. The $35–$1,500 range shown here stands in for the limits in the merchant's Klarna configuration, and Klarna sets its own statement descriptor.
 - Height animations use layout (small blocks only). A production build would use FLIP or `grid-template-rows`.
 - The checkout is one vanilla JS file. The component contracts are documented above `field()` and in `METHODS()`.
 - Order maths is covered by `node --test prototype/v2/tests/totals.test.mjs`.

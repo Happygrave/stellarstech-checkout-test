@@ -153,11 +153,13 @@
   // so the fields below slide instead of jumping.
   const grow = el => {
     if (!el || RM.matches) return;
+    el.getAnimations().forEach(a => a.cancel());
     const cs = getComputedStyle(el), h = el.offsetHeight;
     el.animate([{ height: '0px', marginTop: '0px', opacity: 0 }, { height: h + 'px', marginTop: cs.marginTop, opacity: 1 }], { duration: T.layout, easing: SMOOTH }).onfinish = () => { el.style.overflow = ''; };
   };
   const shrink = (el, done) => {
     if (!el || RM.matches) return done();
+    el.getAnimations().forEach(a => { a.onfinish = a.oncancel = null; a.cancel(); });
     const cs = getComputedStyle(el);
     el.style.overflow = 'visible clip';
     const a = el.animate([{ height: el.offsetHeight + 'px', marginTop: cs.marginTop, opacity: 1 }, { height: '0px', marginTop: '0px', opacity: 0 }], { duration: T.base + 60, easing: SMOOTH, fill: 'forwards' });
@@ -293,7 +295,7 @@
     };
     plans.forEach(({ x, special, prevs, nexts }) => {
       const el = x.el; disarm(el);
-      if (rm && !special) return;
+      if (rm && !special) { overlay(x, 160, false); return; }
       if (special) {
         el.classList.add('is-ghost'); app.appendChild(el);
         const a = rm ? anim(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }) : EXIT[x.k](el);
@@ -416,8 +418,8 @@
     });
     cells.reverse().forEach(([cell, now, old]) => {
       const delay = (o.delay || 0) + (k++) * gap;
-      now.animate([{ transform: `translateY(${100 * dir}%)`, filter: 'blur(1.5px)' }, { filter: 'blur(1px)', offset: .4 }, { transform: 'none', filter: 'blur(0px)' }], { duration: T.roll, easing: SMOOTH, delay, fill: 'backwards' });
-      if (old) { const os = document.createElement('span'); os.className = 'roll-old'; os.setAttribute('aria-hidden', 'true'); os.textContent = old; cell.appendChild(os); os.animate([{ transform: 'none' }, { transform: `translateY(${-100 * dir}%)`, filter: 'blur(1.5px)' }], { duration: T.roll, easing: SMOOTH, delay, fill: 'forwards' }); }
+      now.animate([{ transform: `translateY(${100 * dir}%)` }, { transform: 'none' }], { duration: T.roll, easing: SMOOTH, delay, fill: 'backwards' });
+      if (old) { const os = document.createElement('span'); os.className = 'roll-old'; os.setAttribute('aria-hidden', 'true'); os.textContent = old; cell.appendChild(os); os.animate([{ transform: 'none' }, { transform: `translateY(${-100 * dir}%)` }], { duration: T.roll, easing: SMOOTH, delay, fill: 'forwards' }); }
     });
     setTimeout(() => { if (el.isConnected) el.textContent = to; }, (o.delay || 0) + T.roll + k * gap + 60);
   };
@@ -504,11 +506,11 @@
             <p class="checks-title">When you pay</p>
             <ul>
               <li id="chk-number">${numberCheck()}</li>
-              <li><span class="dot">${svg('shield')}</span><span>Your bank matches the security code and billing ${CO().postal.label} ${esc(S.billingSame ? (val('zip') || b.zip) : (val('b-zip') || 'once you enter it'))}${S.cfg.avs === 'decline' ? '' : S.cfg.avs === 'review' ? '. A mismatch holds the order for a quick review' : ''}</span></li>
+              <li><span class="dot">${svg('shield')}</span><span>Your bank matches the security code and billing ${CO().postal.label} ${esc(S.billingSame ? (val('zip') || 'once you enter it') : (val('b-zip') || 'once you enter it'))}${S.cfg.avs === 'decline' ? '' : S.cfg.avs === 'review' ? '. A mismatch holds the order for a quick review' : ''}</span></li>
               <li><span class="dot">${svg('phone')}</span><span>${tdsRequired(D) ? 'Your bank will ask you to confirm it’s you' : 'Your bank may ask you to confirm in its app'}</span></li>
             </ul>
           </div>` },
-      bank: { name: 'Bank account', hint: S.cfg.achHold === 'all' || D.total > 100000 ? 'No fees · ships once the payment clears (3–5 business days)' : 'No fees · ships now, the payment clears in 3–5 business days', marks: svg('bank', 'ic mark-ic'),
+      bank: { name: 'Bank account', hint: S.cfg.achHold === 'all' || D.total > 100000 ? 'Log in to your bank · no fees · ships once the payment clears (3–5 business days)' : 'Log in to your bank · no fees · ships now, the payment clears in 3–5 business days', marks: svg('bank', 'ic mark-ic'),
         body: () => `
           ${linked ? `
             <div class="linked">
@@ -529,7 +531,7 @@
           <p class="method-note">By paying, you authorize ${M.name} to debit ${m(D.total)} once from this account on or after ${M.chargeDate}. If the bank returns the debit, we email you before anything ships. To cancel, contact ${M.support.email} before it’s processed. We’ll email you a copy of this authorization.</p>` },
       klarna: D.klarnaOk
         ? { name: 'Pay in 4', hint: `${m(D.klarna.first)} today, then 3 × ${m(D.klarna.rest)} every 2 weeks, interest-free`, marks: klarnaMark,
-            body: () => `<p class="method-note">You’ll finish on Klarna. Subject to approval; late fees may apply. <a class="link" href="#klarna-terms">Klarna’s terms</a></p>` }
+            body: () => `<p class="method-note">You’ll finish on Klarna, which checks eligibility and may decline. Late fees may apply. <a class="link" href="#klarna-terms">Klarna’s terms</a></p>` }
         : { name: 'Pay in 4', hint: !D.domestic ? 'Not available for delivery outside the US' : `Not available for this total. Pay in 4 covers ${m(D.klarnaMin).replace('.00', '')} to ${m(D.klarnaMax).replace('.00', '')}`, marks: klarnaMark, disabled: true },
       paypal: { name: 'PayPal', hint: 'Opens PayPal in a secure window', marks: `<span class="pp-mark">${paypal}</span>`,
         body: () => `<p class="method-note">You’ll log in to PayPal in a secure window and come back here to finish.</p>` },
@@ -562,11 +564,11 @@
   // What the bank app will show, by method.
   const statement = (D, via) => {
     const m = D.money, M = D.merchant, c = cardNow(), how = via || S.pay;
-    if (how === 'bank') return { title: 'Debited once, as', name: M.descriptor, meta: S.bank.linked && S.bank.linked.manual ? 'After 2 small deposits verify the account' : 'Pending · clears in 3–5 business days', amt: m(D.total) };
-    if (how === 'klarna') return { title: 'Due today, as', name: 'KLARNA*' + M.descriptor.split('*')[0], meta: `Then 3 × ${m(D.klarna.rest)} every 2 weeks`, amt: m(D.klarna.first) };
-    if (how === 'paypal') return { title: 'Held now, charged when it ships, as', name: 'PAYPAL*' + M.descriptor.split('*')[0], meta: 'Pending · PayPal', amt: m(D.total) };
-    if (how === 'apple' || how === 'google') return { title: 'Held now, charged when it ships, as', name: M.descriptor, meta: `Pending · ${META[how].name}`, amt: m(D.total) };
-    return { title: 'Held now, charged when it ships, as', name: M.descriptor, meta: c.brand && c.last4.length === 4 ? `Pending · ${c.brand.name === 'American Express' ? 'Amex' : c.brand.name} •• ${c.last4}` : 'Pending · your card', amt: m(D.total) };
+    if (how === 'bank') return { title: 'Debited once', name: M.descriptor, meta: S.bank.linked && S.bank.linked.manual ? 'After 2 small deposits verify the account' : 'Pending · clears in 3–5 business days', amt: m(D.total) };
+    if (how === 'klarna') return { title: 'Paid to Klarna today', name: 'KLARNA*' + M.descriptor.split('*')[0], meta: `Then 3 × ${m(D.klarna.rest)} every 2 weeks`, amt: m(D.klarna.first) };
+    if (how === 'paypal') return { title: 'Held now, charged when it ships', name: 'PAYPAL*' + M.descriptor.split('*')[0], meta: 'Pending · PayPal', amt: m(D.total) };
+    if (how === 'apple' || how === 'google') return { title: 'Held now, charged when it ships', name: M.descriptor, meta: `Pending · ${META[how].name}`, amt: m(D.total) };
+    return { title: 'Held now, charged when it ships', name: M.descriptor, meta: c.brand && c.last4.length === 4 ? `Pending · ${c.brand.name === 'American Express' ? 'Amex' : c.brand.name} •• ${c.last4}` : 'Pending · your card', amt: m(D.total) };
   };
 
   // The money card: total, how it is built (shown where the summary is folded), and the bank-app line.
@@ -583,7 +585,7 @@
         </div>
         ${folded || !D.known ? `<p class="due-break num">${parts}</p>` : ''}
         <div class="stmt">
-          <p class="stmt-title">${st.title}</p>
+          <p class="stmt-title"><span class="stmt-label">On your statement</span><span class="stmt-when">${st.title}</span></p>
           <div class="stmt-row">
             ${mMark('stmt-logo')}
             <span class="stmt-text"><span class="descriptor">${st.name}</span><span class="stmt-meta" data-stmt-meta>${st.meta}</span></span>
@@ -661,7 +663,7 @@
   const S = {
     key: ORDERS[fromHash] ? fromHash : '2',
     cfg: { order: [...DEFAULT_ORDER], on: { apple: true, google: true, paypal: true, card: true, bank: true, klarna: true },
-           paypalIn: 'express', ineligible: 'hide', avs: 'decline', achHold: 'all', tds: 'bank', device: 'apple', theme: 'northwind', mode: 'light', fill: 'empty', data: 'sample', page: 'ready', outcome: 'approve' },
+           paypalIn: 'express', ineligible: 'hide', avs: 'review', achHold: 'all', gpayIos: 'hide', phone: 'required', tds: 'bank', device: 'apple', theme: 'northwind', mode: 'light', fill: 'empty', data: 'sample', page: 'ready', outcome: 'approve' },
     panel: false,
     ship: 'ground', pay: 'card', billingSame: true, apt: false,
     promoOpen: false, promoDraft: '', promoCode: '', promoError: '',
@@ -671,7 +673,7 @@
     status: 'idle', alert: null, dialog: null, placed: null,
     values: {}, errors: {}, list: [], lastTotal: null,
   };
-  const resetFlow = () => { clearTimeout(S.timer); S.status = 'idle'; S.alert = null; S.dialog = null; S.placed = null; S.waitVia = null; };
+  const resetFlow = () => { clearTimeout(S.timer); S.showSum = false; S.status = 'idle'; S.alert = null; S.dialog = null; S.placed = null; S.waitVia = null; };
 
   const baseVals = () => {
     if (S.cfg.fill === 'empty') return {};
@@ -686,7 +688,8 @@
 
   // Which methods show where, by the merchant's one ordered list and the buyer's device.
   const placement = () => {
-    const ids = S.cfg.order.filter(id => S.cfg.on[id] && META[id].devices.includes(S.cfg.device));
+    const onDevice = id => META[id].devices.includes(S.cfg.device) || (id === 'google' && S.cfg.device === 'apple' && S.cfg.gpayIos === 'show');
+    const ids = S.cfg.order.filter(id => S.cfg.on[id] && onDevice(id));
     if (S.cfg.order.some(id => S.cfg.on[id]) && !ids.length) ids.push('card');   // never leave the buyer with nothing to pay with
     const express = ids.filter(id => id === 'apple' || id === 'google' || (id === 'paypal' && S.cfg.paypalIn === 'express'));
     return { express, list: ids.filter(id => !express.includes(id)) };
@@ -699,6 +702,7 @@
     'ach-routing': 'routing number', 'ach-account': 'account number', 'tds-code': 'code' };
   const problem = el => {
     const v = el.value.trim(), id = el.id;
+    if (!v && !el.required) return '';
     if (!v && id === 'zip') return `Enter ${postalWord()}`;   // the narrowest field: keep it on one line
     if (!v) return `Enter your ${id === 'zip' ? postalWord() : id === 'b-zip' ? 'billing ' + postalWord() : id === 'city' ? CO().city.toLowerCase() : LABELS[id] || 'details'}`;
     if (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Check the email: it needs an @ and a domain';
@@ -752,7 +756,7 @@
     if (!S.panel) return `<button class="dev-tab" type="button" data-act="panel" data-vt="dev-tab" aria-expanded="false" aria-controls="dev" >${svg('sliders')}<span class="dt-long">Prototype setup</span><span class="dt-short">Setup</span></button>`;
     const pl = placement();
     const D = D0();
-    const reason = id => !S.cfg.on[id] ? '' : !META[id].devices.includes(S.cfg.device) ? `Not available on ${DEVICE_NAME[S.cfg.device]}`
+    const reason = id => !S.cfg.on[id] ? '' : !(META[id].devices.includes(S.cfg.device) || (id === 'google' && S.cfg.device === 'apple' && S.cfg.gpayIos === 'show')) ? (id === 'google' && S.cfg.device === 'apple' ? 'Hidden on iPhone' : `Not available on ${DEVICE_NAME[S.cfg.device]}`)
       : id === 'klarna' && !D.klarnaOk ? (!D.domestic ? 'Not available: US addresses only' : `Not available: orders ${D.money(D.klarnaMin).replace('.00', '')} to ${D.money(D.klarnaMax).replace('.00', '')}`) : '';
     const where = id => reason(id) || (!S.cfg.on[id] ? 'Off' : pl.express.includes(id) ? (id === 'apple' && S.cfg.device === 'other' ? 'Express row · pays with iPhone' : 'Express row') : 'Payment list');
     const methods = `
@@ -772,6 +776,7 @@
       </ol>
       ${S.cfg.on.paypal ? seg('paypalIn', 'PayPal shows in', { express: 'Express row', list: 'Payment list' }, S.cfg.paypalIn) : ''}
       ${seg('ineligible', 'Methods this order can’t use', { show: 'Show greyed', hide: 'Hide' }, S.cfg.ineligible)}
+      ${S.cfg.on.google ? seg('gpayIos', 'Google Pay on iPhone', { hide: 'Hide', show: 'Show' }, S.cfg.gpayIos) : ''}
       <div class="ds-field" data-k="field-quick">
         <p class="ds-label">Quick setups</p>
         <div class="ds-chips">
@@ -791,7 +796,7 @@
         ${devGroup('Order', seg('order', 'Test products', PRODUCTS, S.key, 'data-order'), `Promo code to try: <b>${S.cfg.theme === 'larkspur' ? 'LARKSPUR10' : 'NORTHWIND10'}</b>`)}
         ${devGroup('Payment', radios('outcome', 'Result of the next payment', OUTCOMES, S.cfg.outcome))}
         ${devGroup('Risk', `${seg('tds', 'Ask for 3-D Secure', TDS, S.cfg.tds)}${seg('avs', 'ZIP doesn’t match the card', AVS, S.cfg.avs)}${seg('achHold', 'Ship bank payments after they clear', ACH_HOLD, S.cfg.achHold)}`, '3-D Secure moves fraud liability to the bank for one more step. A ZIP mismatch is the strongest stolen-card signal. Waiting for bank payments to clear avoids shipping goods that bounce.')}
-        ${devGroup('Merchant', `${methods}${seg('theme', 'Theme', THEMES, S.cfg.theme)}${seg('mode', 'Appearance', { light: 'Light', dark: 'Dark', system: 'System' }, S.cfg.mode)}`, 'One ordered list. Wallets go to the express row, everything else to the payment list.')}
+        ${devGroup('Merchant', `${methods}${seg('phone', 'Phone number', { required: 'Required', optional: 'Optional' }, S.cfg.phone)}${seg('theme', 'Theme', THEMES, S.cfg.theme)}${seg('mode', 'Appearance', { light: 'Light', dark: 'Dark', system: 'System' }, S.cfg.mode)}`, 'One ordered list. Wallets go to the express row, everything else to the payment list.')}
         ${devGroup('Buyer and page', `
           ${seg('device', 'Device', { apple: 'iPhone', android: 'Android', other: 'Windows' }, S.cfg.device)}
           ${seg('fill', 'Form', { filled: 'Filled in', empty: 'Empty' }, S.cfg.fill)}
@@ -931,10 +936,12 @@
       ${pl.express.length ? `
       <section class="express" aria-label="Express checkout">
         <div class="wallets n-${pl.express.length}">${pl.express.map(wallet).join('')}</div>
-        <p class="express-note">Uses your saved address and payment.</p>
+        <p class="express-note">${svg('lock')}<span>Pay with the address and card saved in ${(names => names.length > 1 ? names.slice(0, -1).join(', ') + ' or ' + names[names.length - 1] : names[0])(pl.express.map(id => META[id].name))}. Nothing to type.</span></p>
         ${alertBox('express')}
       </section>
       ${pl.list.length ? '<div class="or"><span>or fill in your details</span></div>' : ''}` : ''}
+
+      <div class="err-sum" id="err-sum" tabindex="-1" ${S.showSum && Object.keys(S.errors).length ? '' : 'hidden'}></div>
 
       <section class="sec" aria-labelledby="s-info" data-sec="s-info">
         ${secHead('1', 's-info', 'Contact', false)}
@@ -945,10 +952,10 @@
           </div>
           ${field('email', 'Email', val('email'), { help: 'for your receipt', attrs: 'type="email" autocomplete="email" required' })}
           <div class="field" role="group" aria-labelledby="tel-label">
-            <label for="tel" id="tel-label">Phone <span class="help">for delivery updates</span></label>
+            <label for="tel" id="tel-label">Phone <span class="help">${S.cfg.phone === 'optional' ? 'optional, ' : ''}for delivery updates</span></label>
             <div class="control tel">
               <span class="dial"><select id="country" aria-label="Country, sets the phone code and the delivery address" autocomplete="country">${Object.entries(COUNTRIES).map(([k, c]) => `<option value="${k}" ${k === S.country ? 'selected' : ''}>${k} ${c.dial}</option>`).join('')}</select>${svg('chevron')}</span>
-              <input id="tel" name="tel" type="tel" value="${esc(val('tel'))}" autocomplete="tel-national" required>
+              <input id="tel" name="tel" type="tel" value="${esc(val('tel'))}" autocomplete="tel-national" ${S.cfg.phone === 'optional' ? '' : 'required'}>
             </div>
           </div>
         </div>
@@ -1026,12 +1033,13 @@
 
     // While a payment is in flight the order can't change under it: the steps and the promo field rest until it settles.
     const paying = S.status === 'processing' || S.status === 'waiting' || S.status === 'success';
-    $$('#checkout .sec, .side .promo-form, .sum-panel .promo-form, .side .promo-on, .sum-panel .promo-on, .side [data-act=promo-open], .sum-panel [data-act=promo-open]').forEach(el => { el.inert = paying; });
+    $$('#checkout .sec:not(.pay-sec), #checkout .pay-sec .methods, #checkout .pay-sec .enc, .express .wallets, .dev-body, .side .promo-form, .sum-panel .promo-form, .side .promo-on, .sum-panel .promo-on, .side [data-act=promo-open], .sum-panel [data-act=promo-open]').forEach(el => { el.inert = paying; });
     document.body.classList.toggle('is-paying', paying);
     const devBody = $('.dev-body'); if (devBody) devBody.scrollTop = devScroll;   // the panel keeps its place
     const itemsBox = $('.side .items'); if (itemsBox) itemsBox.scrollTop = itemsScroll;
     // restore errors
     Object.entries(S.errors).forEach(([id, msg]) => showError(id, msg, true));
+    { const b = $('#err-sum'); if (b) { const h = errSumHtml(); b.innerHTML = h; b.hidden = !h; } }
     syncSections();
     if (S.lastTotal !== null && S.lastTotal !== D.total && !S.placed) announce(`Total updated to ${m(D.total)}`);
     S.lastTotal = D.total;
@@ -1142,13 +1150,30 @@
       const c = cardNow();
       const program = c.brand && c.brand.name === 'Mastercard' ? 'Mastercard ID Check' : c.brand && c.brand.name === 'American Express' ? 'American Express SafeKey' : c.brand && c.brand.name === 'Discover' ? 'Discover ProtectBuy' : 'Visa Secure';
       return shell('Confirm it’s you',
-        `<div class="issuer-bar"><span>${program}</span><span>Your card issuer’s page</span></div><p class="dialog-text">Your bank sent a 6-digit code to the phone ending ${digits(val('tel')).slice(-4) || '0142'} for this ${m(D.total)} payment with ${c.brand ? c.brand.name : 'your card'} •• ${c.last4}.</p>
+        `<div class="issuer-bar"><span>${program}</span><span>Your card issuer’s page</span></div><p class="dialog-text">Your bank sent a 6-digit code to the phone it has on file for this ${m(D.total)} payment with ${c.brand ? c.brand.name : 'your card'} •• ${c.last4}.</p>
          <div class="field ${d.error ? 'is-error' : ''}"><label for="tds-code">Code from your bank</label><div class="control"><input id="tds-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" value="${esc(d.code)}" ${d.error ? 'aria-invalid="true" aria-describedby="tds-err"' : ''}></div>${d.error ? `<p class="err" id="tds-err">${d.error}</p>` : ''}</div>`,
         `<button class="pay" type="button" data-act="dlg-3ds">Confirm</button><button class="btn-2" type="button" data-act="dlg-cancel">Cancel</button>`,
         'From your bank, not the store');
     }
     return '';
   }
+
+  // After a submit, one line above the form says how many things are left to fix and links to each;
+  // it counts down as they're fixed and goes once none are left. Each field keeps its own message.
+  const labelOf = id => { const l = document.querySelector(`label[for="${id}"]`); return l ? l.firstChild.textContent.trim() : id; };
+  const errSumHtml = () => {
+    const ids = Object.keys(S.errors).filter(id => S.errors[id] && document.getElementById(id) && document.getElementById(id).closest('#checkout'));
+    if (!S.showSum || !ids.length) return '';
+    return `<p class="err-sum-title"><span class="err-sum-ic">${svg('info')}</span><b>${ids.length === 1 ? '1 thing' : ids.length + ' things'} to fix before you pay</b></p>
+      <p class="err-sum-links">${ids.map(id => `<a class="link" href="#${id}" data-fix="${id}">${labelOf(id)}</a>`).join('<span aria-hidden="true"> · </span>')}</p>`;
+  };
+  const syncErrSum = () => {
+    const box = document.getElementById('err-sum'); if (!box) return;
+    const html = errSumHtml();
+    if (!html) { if (!box.hidden) { box.hidden = true; box.innerHTML = ''; } if (S.showSum && !Object.keys(S.errors).length) S.showSum = false; return; }
+    const was = box.hidden; box.innerHTML = html; box.hidden = false;
+    if (was) grow(box);
+  };
 
   function showError(id, msg, quiet) {
     const el = document.getElementById(id); if (!el) return;
@@ -1166,6 +1191,8 @@
       if (quiet) old.remove();
       else { old.classList.add('is-leaving'); old.removeAttribute('id'); shrink(old, () => old.remove()); }
     }
+    if (!msg) delete S.errors[id];
+    syncErrSum();
   }
 
   // A step reads "Complete" only while all its required fields hold valid values.
@@ -1309,7 +1336,7 @@
       S.values['cc-number'] = t.value;
       const c = cardNow();
       const brandBox = document.getElementById('cc-brand');
-      if (brandBox.dataset.b !== (c.b || '')) { brandBox.dataset.b = c.b || ''; brandBox.innerHTML = c.b ? marks[c.b] : svg('card', 'ic'); anim(brandBox.firstElementChild, [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: T.base, easing: SMOOTH }); }
+      if (brandBox.dataset.b !== (c.b || '')) { brandBox.dataset.b = c.b || ''; brandBox.innerHTML = c.b ? marks[c.b] : svg('card', 'ic'); if (c.brand) announce(`${c.brand.name} card`); anim(brandBox.firstElementChild, [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: T.base, easing: SMOOTH }); }
       document.getElementById('cc-csc').maxLength = c.brand ? c.brand.cvc : 4;
       const chk = document.getElementById('chk-number'), prevDot = chk.querySelector('.dot').className;
       chk.innerHTML = numberCheck();
@@ -1366,6 +1393,11 @@
     if (!RM.matches) g.d.animate([{ transform: from }, { transform: 'none' }], { duration: 460, easing: SPRING });
   };
   addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+  app.addEventListener('click', e => {
+    const a = e.target.closest('[data-fix]'); if (!a) return;
+    e.preventDefault(); const el = document.getElementById(a.dataset.fix); if (!el) return;
+    el.focus({ preventScroll: true }); el.closest('.field').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'center' });
+  });
   app.addEventListener('focusout', e => {
     const t = e.target;
     if (t.required && t.closest('#checkout')) { const p = problem(t); if (p && t.value.trim()) { S.errors[t.id] = p; showError(t.id, p); } }
@@ -1432,9 +1464,13 @@
     if (S.status !== 'idle') return;              // one click, one payment
     const bad = [...e.target.querySelectorAll('[required]')].map(el => [el, problem(el)]).filter(([, p]) => p);
     const form = e.target;
-    const clear = () => { S.errors = {}; form.querySelectorAll('.field.is-error').forEach(f => { const i = f.querySelector('input,select'); if (i) showError(i.id, '', true); }); };
+    const clear = () => { S.errors = {}; S.showSum = false; form.querySelectorAll('.field.is-error').forEach(f => { const i = f.querySelector('input,select'); if (i) showError(i.id, '', true); }); };
     if (bad.length) {
-      clear(); bad.forEach(([el, p]) => { S.errors[el.id] = p; showError(el.id, p); }); buzz([8, 50, 8]); const first = bad[0][0]; first.focus({ preventScroll: true }); first.closest('.field')?.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'center' }); shake(first.closest('.control'), { delay: 220 });
+      clear(); S.showSum = true; bad.forEach(([el, p]) => { S.errors[el.id] = p; showError(el.id, p); }); buzz([8, 50, 8]); const first = bad[0][0]; first.focus({ preventScroll: true });
+      // the summary and the first problem are seen together when they fit on one screen; otherwise the problem wins
+      const sum = $('#err-sum'), fr = first.closest('.field').getBoundingClientRect(), sr = sum && sum.getBoundingClientRect();
+      const fits = sr && fr.bottom - sr.top < innerHeight - 120;
+      (fits ? sum : first.closest('.field')).scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: fits ? 'start' : 'center' }); shake(first.closest('.control'), { delay: 220 });
       announce(`${bad.length === 1 ? '1 field needs' : bad.length + ' fields need'} attention. ${bad[0][1]}.`, true);
       return;
     }
@@ -1449,6 +1485,9 @@
     if (S.pay === 'paypal') { openDialog({ type: 'wallet', id: 'paypal' }, '.dialog .pay'); return; }
     processWith(S.pay);
   });
+
+  // a changed #order=N in the address picks that sample order, as on load
+  addEventListener('hashchange', () => { const k = (location.hash.match(/order=(\w+)/) || [])[1]; if (k && PRODUCTS[k] && k !== S.key && S.status === 'idle') { S.key = k; S.itemsOpen = false; resetFlow(); render(); } });
 
   render();
 })();

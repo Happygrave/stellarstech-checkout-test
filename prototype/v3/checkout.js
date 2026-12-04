@@ -970,6 +970,7 @@
       : null;
 
     document.title = { northwind: 'Northwind', larkspur: 'Larkspur', bold: 'Kovtun Design Store' }[S.cfg.theme] + ' Checkout';
+    document.body.classList.toggle('is-paying', S.status !== 'idle' && !S.placed);
     document.body.dataset.theme = S.cfg.theme; document.body.dataset.mode = S.cfg.mode === 'system' ? (DARK.matches ? 'dark' : 'light') : S.cfg.mode;
     applyAccent();
     document.body.classList.toggle('dev-open', S.panel);
@@ -1286,6 +1287,16 @@
     [...w.children].forEach((b, i) => anim(b, [{ transform: 'translateX(-101%)' }, { transform: 'translateX(0)', offset: .45 }, { transform: 'translateX(0)', offset: .55 }, { transform: 'translateX(101%)' }], { duration: 1000, delay: 80 + i * 60, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'both' }));
     setTimeout(() => w.parentNode && w.parentNode.removeChild(w), 1500);
   }
+  // Bold: choosing a method gets a small, specific reply from its own mark. Once per choice, off with reduced motion.
+  function methodHello(id) {
+    if (RM.matches) return;
+    const head = $(`input[name=pay][value="${id}"]`); const marks = head && head.closest('.method-head').querySelector('.marks'); if (!marks) return;
+    const E = 'cubic-bezier(0.23, 1, 0.32, 1)';
+    if (id === 'card') [...marks.children].forEach((m, i) => anim(m, [{ transform: 'none' }, { transform: 'translateY(-6px)', offset: .4 }, { transform: 'translateY(1px)', offset: .75 }, { transform: 'none' }], { duration: 420, delay: i * 55, easing: 'ease-out' }));
+    else if (id === 'bank') { const ic = marks.querySelector('svg'); if (ic) anim(ic, [{ transform: 'none' }, { transform: 'translateY(-4px) rotate(-8deg)', offset: .35 }, { transform: 'translateY(0) rotate(4deg)', offset: .7 }, { transform: 'none' }], { duration: 520, easing: E }); }
+    else if (id === 'klarna') { const b = marks.querySelector('.klarna-badge') || marks.firstElementChild; anim(b, [{ transform: 'none' }, { transform: 'scale(1.18, .84)', offset: .25 }, { transform: 'scale(.92, 1.1)', offset: .55 }, { transform: 'scale(1.03, .98)', offset: .8 }, { transform: 'none' }], { duration: 560, easing: 'ease-out' }); }
+    else [...marks.children].forEach(m => anim(m, [{ transform: 'none' }, { transform: 'scale(1.12)', offset: .4 }, { transform: 'none' }], { duration: 360, easing: E }));
+  }
   // The timeline draws itself once: today is done, the rest follow.
   function playSteps() {
     const box = $('.next-steps'); if (!box) return;
@@ -1583,7 +1594,7 @@
     if (t.dataset.cfgOn) { S.cfg.on[t.dataset.cfgOn] = t.checked; resetFlow(); render(); return; }
     if ((t.name === 'ship' || t.name === 'pay') && !byPointer()) S.instant = true;
     if (t.name === 'ship') { S.ship = t.value; render(`input[name=ship][value=${t.value}]`); }
-    else if (t.name === 'pay') { S.pay = t.value; S.alert = null; S.bankErr = false; render(`input[name=pay][value=${t.value}]`); }
+    else if (t.name === 'pay') { S.pay = t.value; S.alert = null; S.bankErr = false; if (S.cfg.theme === 'bold') fx(() => methodHello(t.value)); render(`input[name=pay][value=${t.value}]`); }
     else if (t.name === 'billing-same') { S.billingSame = t.checked; render('input[name=billing-same]'); }
     else if (t.name === 'biz') { S.biz = t.checked; if (!t.checked) { delete S.errors.company; S.taxExempt = false; } render('input[name=biz]'); }
     else if (t.name === 'tax-exempt') { S.taxExempt = t.checked; render('input[name=tax-exempt]'); }

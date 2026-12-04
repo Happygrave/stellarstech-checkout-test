@@ -658,3 +658,41 @@ body[data-theme="larkspur"][data-mode="dark"] {
   .pay, .btn-2, .w-apple, .w-google, .w-paypal { border: 1px solid ButtonText; }
   .roll.is-rolling { mask-image: none; }
 }
+
+/* Interaction layer: every control answers the pointer before the click, and the field in use reads as the field in use.
+   Hover motion only on real pointers; everything here is transform, colour or shadow. */
+.control { transition: border-color 150ms ease, box-shadow 200ms var(--ease-out), background-color 150ms ease; }
+.control:focus-within { box-shadow: 0 0 0 1px var(--brand), 0 0 0 4px color-mix(in oklab, var(--brand) 16%, transparent); } /* taste-skill-ignore: focus halo */
+.field.is-error .control:focus-within { box-shadow: 0 0 0 1px var(--danger), 0 0 0 4px color-mix(in oklab, var(--danger) 14%, transparent); }
+.control input::placeholder { transition: opacity 150ms ease; }
+.control input:focus::placeholder { opacity: .55; }
+.field label, .field .label { transition: color 150ms ease; }
+.field:focus-within label:first-child { color: var(--text); }
+.radio, .check .box { transition: transform 120ms var(--ease-out), border-color 150ms ease; }
+.back .ic, .link-btn .ic, .more .ic { transition: transform 200ms var(--ease-out); }
+.wallet { transition: transform 480ms var(--spring), box-shadow 200ms var(--ease-out), filter 150ms ease, background-color 150ms ease; }
+.pay { transition: transform 480ms var(--spring), background-color 150ms ease, box-shadow 200ms var(--ease-out); }
+.link, .link-btn, .policies a { text-decoration-line: underline; text-decoration-color: transparent; text-underline-offset: var(--s-1); transition: text-decoration-color 150ms ease, color 150ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .control:hover:not(:focus-within) { border-color: var(--text); }
+  .field.is-error .control:hover:not(:focus-within) { border-color: var(--danger); }
+  .opt:hover .radio, .method-head:hover .radio { border-color: var(--text); }
+  .opt:has(input:checked):hover .radio, .method:has(input:checked) .method-head:hover .radio { border-color: var(--brand); }
+  .back:hover .ic { transform: translateX(-3px); }
+  .link-btn:hover .ic { transform: rotate(90deg); }
+  .more:hover .ic { transform: translateY(2px); }
+  .link:hover, .link-btn:hover, .policies a:hover { text-decoration-color: currentColor; }
+  .policies a:hover { color: var(--text); }
+  .wallet:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -8px var(--scrim); } /* taste-skill-ignore: hover lift */
+  .w-apple:hover, .w-google:hover { filter: brightness(1.25); }
+  .pay:hover:not([aria-disabled="true"]) { transform: translateY(-1px); box-shadow: 0 8px 20px -10px color-mix(in oklab, var(--brand) 70%, transparent); } /* taste-skill-ignore: hover lift */
+  .pay:hover .ic:last-child { transform: translateX(2px); }
+}
+.pay .ic { transition: transform 200ms var(--ease-out); }
+[data-mode="dark"] .w-apple:hover, [data-mode="dark"] .w-google:hover { filter: brightness(.9); }
+@media (prefers-reduced-motion: reduce) {
+  .wallet:hover, .pay:hover:not([aria-disabled="true"]), .back:hover .ic, .link-btn:hover .ic, .more:hover .ic, .pay:hover .ic:last-child { transform: none; }
+}
+.pay { position: relative; overflow: hidden; isolation: isolate; }
+.pay::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; transform: translateX(-100%);
+  background: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--on-brand) 22%, transparent) 50%, transparent 70%); }

@@ -1146,6 +1146,7 @@
 
   // A step reads "Complete" only while all its required fields hold valid values.
   const stepDone = {};
+  let allDone = null;
   function syncSections() {
     Object.entries(SECTIONS).forEach(([sec, ids]) => {
       const box = document.querySelector(`[data-sec="${sec}"]`); if (!box) return;
@@ -1159,6 +1160,10 @@
       if (!done && state) state.remove();
       if (turned) { pop(no); drawCheck(no.querySelector('.ic'), { delay: 100 }); anim(box.querySelector('.sec-state'), [{ opacity: 0 }, { opacity: 1 }], { duration: T.base, delay: 120, fill: 'backwards' }); }
     });
+    // the moment the last step completes, the pay button catches the light once: ready
+    const now = Object.values(stepDone).every(Boolean);
+    if (now && allDone === false) { const p = $('.pay:not(.is-success)'); if (p && !RM.matches) p.animate([{ transform: 'translateX(-100%)' }, { transform: 'translateX(100%)' }], { duration: 900, delay: 200, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::after' }); }
+    allDone = now;
   }
 
   function applyPromo(sfx) {

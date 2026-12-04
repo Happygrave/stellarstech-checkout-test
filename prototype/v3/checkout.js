@@ -1153,7 +1153,7 @@
           <p class="foot-help">Questions about your order? <a href="mailto:${M.support.email}">${M.support.email}</a> · <a href="tel:${M.support.tel}">${M.support.phone}</a></p>
           <nav class="policies" aria-label="Store policies"><a href="#refunds">Refunds</a><a href="#shipping">Shipping</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></nav>
         </div>
-        <p class="powered">Card and bank details are handled by ${M.platform}, ${M.name}’s payment provider</p>
+        <p class="powered">Payments by ${M.platform}</p>
       </footer>
     </div>
     ${paybar}

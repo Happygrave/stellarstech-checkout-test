@@ -534,7 +534,8 @@
             <p class="method-note">Manual entry takes 1–2 days longer: we send 2 small deposits, and you confirm them within 10 days.</p>
             <button class="link-btn" type="button" data-act="bank-instant">Log in to your bank instead</button>`
           : `
-            <button class="btn-2 btn-icon" type="button" data-act="bank-link">${svg('bank')}Link your bank</button>
+            ${S.bankErr ? `<p class="err bank-err" id="bank-err">Link your bank or enter account details to pay</p>` : ''}
+            <button class="btn-2 btn-icon" type="button" data-act="bank-link" ${S.bankErr ? 'aria-describedby="bank-err"' : ''}>${svg('bank')}Link your bank</button>
             <button class="link-btn" type="button" data-act="bank-manual">Enter account details instead</button>`}
           <p class="method-note">By paying, you authorize ${M.name} to debit ${m(D.total)} once from this account on or after ${M.chargeDate}. If the bank returns the debit, we email you before anything ships. To cancel, contact ${M.support.email} before it’s processed. We’ll email you a copy of this authorization.</p>` },
       klarna: D.klarnaOk
@@ -649,8 +650,8 @@
     const label = !busy ? null : S.status === 'processing' ? '<span class="spin" aria-hidden="true"></span><span class="sr-only">Processing…</span>'
       : S.status === 'waiting' ? `<span class="spin" aria-hidden="true"></span><span class="sr-only">Waiting for ${S.waitWho || 'your bank'}…</span>`
       : null;
-    const idle = !D.known && S.pay !== 'klarna' ? `${svg(S.pay === 'bank' ? 'bank' : 'lock')}<span>${S.pay === 'bank' && !S.bank.linked ? 'Continue to your bank' : 'Pay'}</span>`
-      : S.pay === 'bank' ? (S.bank.linked ? `${svg('bank')}<span>Pay <span class="num" data-total>${D.money(D.total)}</span> by bank</span>` : `${svg('bank')}<span>Continue to your bank</span>`)
+    const idle = !D.known && S.pay !== 'klarna' ? `${svg(S.pay === 'bank' ? 'bank' : 'lock')}<span>Pay</span>`
+      : S.pay === 'bank' ? `${svg('bank')}<span>Pay <span class="num" data-total>${D.money(D.total)}</span> by bank</span>`
       : S.pay === 'klarna' ? '<span>Continue to Klarna</span>'
       : `${svg('lock')}<span>Pay <span class="num" data-total>${D.money(D.total)}</span></span>`;
     return `<button class="pay ${label ? 'is-busy' : ''}" type="submit" ${busy || S.dialog ? 'aria-disabled="true"' : ''} ${label ? 'aria-busy="true"' : ''}>${label || idle}</button>`;
@@ -1451,7 +1452,7 @@
     if (t.dataset.cfgOn) { S.cfg.on[t.dataset.cfgOn] = t.checked; resetFlow(); render(); return; }
     if ((t.name === 'ship' || t.name === 'pay') && !byPointer()) S.instant = true;
     if (t.name === 'ship') { S.ship = t.value; render(`input[name=ship][value=${t.value}]`); }
-    else if (t.name === 'pay') { S.pay = t.value; S.alert = null; render(`input[name=pay][value=${t.value}]`); }
+    else if (t.name === 'pay') { S.pay = t.value; S.alert = null; S.bankErr = false; render(`input[name=pay][value=${t.value}]`); }
     else if (t.name === 'billing-same') { S.billingSame = t.checked; render('input[name=billing-same]'); }
     else if (t.name === 'biz') { S.biz = t.checked; if (!t.checked) { delete S.errors.company; S.taxExempt = false; } render('input[name=biz]'); }
     else if (t.name === 'tax-exempt') { S.taxExempt = t.checked; render('input[name=tax-exempt]'); }
@@ -1643,10 +1644,10 @@
       case 'restart': resetFlow(); S.bank = { manual: false, linked: null }; S.pay = 'card'; render('.title'); break;
       case 'wallet': S.alert = null; openDialog({ type: 'wallet', id: btn.dataset.id }, '.dialog .pay'); break;
       case 'bank-link': openDialog({ type: 'bank' }, '.bank-list button'); break;
-      case 'bank-manual': S.bank.manual = true; S.bank.linked = null; render('#ach-routing'); break;
+      case 'bank-manual': S.bankErr = false; S.bank.manual = true; S.bank.linked = null; render('#ach-routing'); break;
       case 'bank-instant': S.bank.manual = false; render('[data-act=bank-link]'); break;
       case 'bank-unlink': { const manual = !!(S.bank.linked && S.bank.linked.manual); captureValues(); S.noCapture = true; if (manual) ['ach-routing', 'ach-account'].forEach(id => { S.values[id] = ''; delete S.errors[id]; }); S.bank.linked = null; S.bank.manual = manual; S.alert = null; render(manual ? '#ach-routing' : '[data-act=bank-link]'); break; }
-      case 'dlg-bank': S.bank.linked = { label: `${btn.dataset.bank} Checking •••• 6789`, manual: false }; S.dialog = null; render('.pay'); announce(`${btn.dataset.bank} checking account linked`); break;
+      case 'dlg-bank': S.bankErr = false; S.bank.linked = { label: `${btn.dataset.bank} Checking •••• 6789`, manual: false }; S.dialog = null; render('.pay'); announce(`${btn.dataset.bank} checking account linked`); break;
       case 'dlg-manual': S.dialog = null; S.bank.manual = true; render('#ach-routing'); break;
       case 'dlg-redirect': S.dialog = { ...S.dialog, redirect: true }; render('.dialog .pay'); break;
       case 'dlg-cancel': {
@@ -1692,7 +1693,12 @@
     document.querySelectorAll('#checkout input[id]').forEach(el => { S.values[el.id] = el.value; });
     if (S.pay === 'bank' && !S.bank.linked) {
       if (S.bank.manual) { S.bank.linked = { label: `Account •••• ${val('ach-account').slice(-4)}`, manual: true }; processWith('bank'); }
-      else openDialog({ type: 'bank' }, '.bank-list button');
+      else {
+        // the bank is set up inside its option; Pay only points there
+        S.bankErr = true; buzz([8, 50, 8]);
+        fx(() => { const b = $('[data-act=bank-link]'); if (!b) return; b.closest('.method').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'center' }); shake(b, { delay: 220 }); });
+        render('[data-act=bank-link]'); announce('Link your bank or enter account details to pay', true);
+      }
       return;
     }
     if (S.pay === 'klarna') { openDialog({ type: 'klarna' }, '.dialog .pay'); return; }

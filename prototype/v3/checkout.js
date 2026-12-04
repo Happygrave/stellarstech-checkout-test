@@ -1117,7 +1117,7 @@
             ${D.shippingOptions.map(o => `<label class="opt">
               <input type="radio" name="ship" value="${o.id}" ${o.id === D.selectedShipping.id ? 'checked' : ''}>
               <span class="radio" aria-hidden="true"></span>
-              <span class="opt-text"><span class="opt-name">${o.name}</span><span class="opt-meta">${o.eta}${S.cfg.theme === 'bold' ? `<span class="truck" aria-hidden="true">${svg('truck')}</span>` : ''}</span></span>
+              <span class="opt-text"><span class="opt-name">${o.name}</span><span class="opt-meta">${o.eta}<span class="truck" aria-hidden="true">${svg('truck')}</span></span></span>
               <span class="opt-price num">${m(o.cents)}</span>
             </label>`).join('')}
             </div>` : '<p class="empty-box">Enter your delivery address to see shipping options.</p>'}
@@ -1291,7 +1291,7 @@
     [...w.children].forEach((b, i) => anim(b, [{ transform: 'translateX(-101%)' }, { transform: 'translateX(0)', offset: .45 }, { transform: 'translateX(0)', offset: .55 }, { transform: 'translateX(101%)' }], { duration: 1000, delay: 80 + i * 60, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'both' }));
     setTimeout(() => w.parentNode && w.parentNode.removeChild(w), 1500);
   }
-  // Bold: choosing a method gets a small, specific reply from its own mark. Once per choice, off with reduced motion.
+  // Choosing a method gets a small, specific reply from its own mark. Once per choice, off with reduced motion.
   function methodHello(id) {
     if (RM.matches) return;
     const head = $(`input[name=pay][value="${id}"]`); const marks = head && head.closest('.method-head').querySelector('.marks'); if (!marks) return;
@@ -1480,7 +1480,7 @@
       no.innerHTML = done ? svg('check') : (sec === 's-info' ? '1' : '2');
       if (done && !state) box.querySelector('.sec-head').insertAdjacentHTML('beforeend', '<span class="sec-state">Complete</span>');
       if (!done && state) state.remove();
-      if (turned && S.cfg.theme === 'bold' && !RM.matches) { const h = box.querySelector('.sec-head'); const u = document.createElement('span'); u.className = 'sec-sweep'; u.setAttribute('aria-hidden', 'true'); h.appendChild(u); anim(u, [{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1, offset: .6 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }).onfinish = () => u.parentNode && u.parentNode.removeChild(u); }
+      if (turned && !RM.matches) { const h = box.querySelector('.sec-head'); const u = document.createElement('span'); u.className = 'sec-sweep'; u.setAttribute('aria-hidden', 'true'); h.appendChild(u); anim(u, [{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1, offset: .6 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }).onfinish = () => u.parentNode && u.parentNode.removeChild(u); }
       if (turned) { pop(no); drawCheck(no.querySelector('.ic'), { delay: 100 }); anim(box.querySelector('.sec-state'), [{ opacity: 0 }, { opacity: 1 }], { duration: T.base, delay: 120, fill: 'backwards' }); }
     });
     // payment is ready when the chosen method has what it needs
@@ -1603,9 +1603,9 @@
     if (t.dataset.order) { S.key = t.value; S.itemsOpen = false; resetFlow(); try { history.replaceState(null, '', '#order=' + S.key); } catch (err) {} render(); return; }
     if (t.dataset.cfgOn) { S.cfg.on[t.dataset.cfgOn] = t.checked; resetFlow(); render(); return; }
     if ((t.name === 'ship' || t.name === 'pay') && !byPointer()) S.instant = true;
-    if (t.name === 'ship') { S.ship = t.value; if (S.cfg.theme === 'bold' && !S.instant) fx(() => { const i = document.querySelector(`input[name=ship][value=${t.value}]`); const tr = i && i.closest('.opt').querySelector('.truck'); if (tr) { const out = anim(tr, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-4px)', opacity: 1, offset: .22 }, { transform: 'translateX(20px)', opacity: 0 }], { duration: 360, easing: 'cubic-bezier(0.45, 0, 0.55, 1)', fill: 'forwards' });
+    if (t.name === 'ship') { S.ship = t.value; if (!S.instant) fx(() => { const i = document.querySelector(`input[name=ship][value=${t.value}]`); const tr = i && i.closest('.opt').querySelector('.truck'); if (tr) { const out = anim(tr, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-4px)', opacity: 1, offset: .22 }, { transform: 'translateX(20px)', opacity: 0 }], { duration: 360, easing: 'cubic-bezier(0.45, 0, 0.55, 1)', fill: 'forwards' });
         if (out) out.onfinish = () => { out.cancel(); anim(tr, [{ transform: 'translateX(-10px)', opacity: 0 }, { transform: 'translateX(-4px)', opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }], { duration: 540, easing: SPRING }); }; } }); render(`input[name=ship][value=${t.value}]`); }
-    else if (t.name === 'pay') { S.pay = t.value; S.alert = null; S.bankErr = false; if (S.cfg.theme === 'bold') fx(() => methodHello(t.value)); render(`input[name=pay][value=${t.value}]`); }
+    else if (t.name === 'pay') { S.pay = t.value; S.alert = null; S.bankErr = false; fx(() => methodHello(t.value)); render(`input[name=pay][value=${t.value}]`); }
     else if (t.name === 'billing-same') { S.billingSame = t.checked; render('input[name=billing-same]'); }
     else if (t.name === 'biz') { S.biz = t.checked; if (!t.checked) { delete S.errors.company; S.taxExempt = false; } render('input[name=biz]'); }
     else if (t.name === 'tax-exempt') { S.taxExempt = t.checked; render('input[name=tax-exempt]'); }
@@ -1625,7 +1625,7 @@
       S.values['cc-number'] = t.value;
       const c = cardNow();
       const brandBox = document.getElementById('cc-brand');
-      if (brandBox.dataset.b !== (c.b || '')) { brandBox.dataset.b = c.b || ''; brandBox.innerHTML = c.b ? marks[c.b] : svg('card', 'ic'); if (c.brand) announce(`${c.brand.name} card`); anim(brandBox.firstElementChild, S.cfg.theme === 'bold' ? [{ opacity: 0, transform: 'perspective(200px) rotateY(-90deg)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: T.base, easing: SMOOTH }); }
+      if (brandBox.dataset.b !== (c.b || '')) { brandBox.dataset.b = c.b || ''; brandBox.innerHTML = c.b ? marks[c.b] : svg('card', 'ic'); if (c.brand) announce(`${c.brand.name} card`); anim(brandBox.firstElementChild, [{ opacity: 0, transform: 'perspective(200px) rotateY(-90deg)' }, { opacity: 1, transform: 'none' }], { duration: T.base, easing: SMOOTH }); }
       { const row = document.querySelector('input[name=pay][value=card]'); const mk = row && row.closest('.method-head').querySelector('.marks'); if (mk) mk.dataset.only = c.b || ''; }
       document.getElementById('cc-csc').maxLength = c.brand ? c.brand.cvc : 4;
       const chk = document.getElementById('chk-number'), prevDot = chk.querySelector('.dot').className;

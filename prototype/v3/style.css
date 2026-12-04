@@ -1043,27 +1043,27 @@ body[data-theme="bold"][data-mode="dark"] .pay:not(.pay-paypal):hover, body[data
 
 /* ───────── Bold, round 3: small replies that confirm, never decorate the numbers ───────── */
 /* bank: the chosen method keeps its colour; a coin drops in when picked */
-body[data-theme="bold"] .marks { position: relative; }
-body[data-theme="bold"] .method:has(.method-head input:checked) .mark-ic { color: var(--brand); }
+.marks { position: relative; }
+.method:has(.method-head input:checked) .mark-ic { color: var(--brand); }
 .coin { position: absolute; left: 50%; top: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 1.5px var(--sheet); pointer-events: none; }
 /* card: once the number names its network, the other networks step back */
-body[data-theme="bold"] .marks[data-only="visa"] img:not([alt="Visa"]),
-body[data-theme="bold"] .marks[data-only="mc"] img:not([alt="Mastercard"]),
-body[data-theme="bold"] .marks[data-only="amex"] img:not([alt^="Amer"]):not([alt="Amex"]),
-body[data-theme="bold"] .marks[data-only="disc"] img:not([alt="Discover"]) { opacity: .28; filter: grayscale(1); }
-body[data-theme="bold"] .marks img { transition: opacity .24s var(--ease-out), filter .24s var(--ease-out); }
+.marks[data-only="visa"] img:not([alt="Visa"]),
+.marks[data-only="mc"] img:not([alt="Mastercard"]),
+.marks[data-only="amex"] img:not([alt^="Amer"]):not([alt="Amex"]),
+.marks[data-only="disc"] img:not([alt="Discover"]) { opacity: .28; filter: grayscale(1); }
+.marks img { transition: opacity .24s var(--ease-out), filter .24s var(--ease-out); }
 /* Pay: while the bank answers, a lighter band fills the pill left to right; the label stays on top */
-body[data-theme="bold"] .pay[aria-disabled="true"] { position: relative; overflow: hidden; isolation: isolate; }
-body[data-theme="bold"] .pay[aria-disabled="true"]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(255,255,255,.18); transform-origin: left; animation: pay-fill 2.4s cubic-bezier(0.23, 1, 0.32, 1) forwards; }
+.pay[aria-disabled="true"] { position: relative; overflow: hidden; isolation: isolate; }
+.pay[aria-disabled="true"]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--on-brand) 18%, transparent); transform-origin: left; animation: pay-fill 2.4s cubic-bezier(0.23, 1, 0.32, 1) forwards; }
 @keyframes pay-fill { from { transform: scaleX(0); } to { transform: scaleX(.92); } }
 /* section done: one cobalt underline sweeps under the heading */
-body[data-theme="bold"] .sec-head { position: relative; }
+.sec-head { position: relative; }
 .sec-sweep { position: absolute; left: 0; right: 0; bottom: calc(var(--s-2) * -1); height: 2px; background: var(--brand); transform-origin: left; pointer-events: none; }
 /* shipping: a small truck by the date; it sits a step forward on the express option */
 .truck { display: inline-flex; vertical-align: -3px; margin-left: var(--s-2); color: var(--muted); }
 .truck .ic, .truck svg { width: var(--ic-s); height: var(--ic-s); }
 @media (prefers-reduced-motion: reduce) {
-  body[data-theme="bold"] .pay[aria-disabled="true"]::before { animation: none; transform: scaleX(.6); }
+  .pay[aria-disabled="true"]::before { animation: none; transform: scaleX(.6); }
   .coin, .sec-sweep { display: none; }
 }
 

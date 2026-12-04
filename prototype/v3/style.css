@@ -405,6 +405,7 @@ body[data-theme="larkspur"][data-mode="dark"] {
 .dialog-actions { display: flex; flex-direction: column; gap: var(--s-3); margin-top: var(--s-2); }
 .dialog-actions .pay { margin-top: 0; }
 .dialog-actions .link-btn { align-self: center; }
+.dialog-actions .btn-2 { width: 100%; height: var(--pay-h); font-size: var(--fs-lg); line-height: var(--lh-lg); }
 .bank-list { display: flex; flex-direction: column; gap: var(--s-2); }
 .bank-list button { width: 100%; display: grid; grid-template-columns: var(--ic-m) 1fr var(--ic-s); gap: var(--s-3); align-items: center; padding: var(--s-3) var(--s-4); border: 1px solid var(--edge); border-radius: var(--r-element); background: var(--sheet); text-align: left; font-weight: var(--w-label); cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .bank-list button:hover { background: var(--hover); } }

@@ -593,6 +593,7 @@
   };
 
   // The money card: total, how it is built (shown where the summary is folded), and the bank-app line.
+  const READY = [['s-info', 'Contact'], ['s-delivery', 'Delivery'], ['s-pay', 'Payment']];
   const dueCard = (D, folded, via) => {
     const m = D.money, st = statement(D, via);
     const parts = D.known
@@ -605,6 +606,7 @@
           <span class="total-value num" data-total>${m(D.total)}</span>
         </div>
         ${folded || !D.known ? `<p class="due-break num">${parts}</p>` : ''}
+        ${folded || S.placed ? '' : `<ol class="ready" aria-label="Before you pay">${READY.map(([k, l]) => `<li data-ready="${k}" class="${stepDone[k] ? 'is-done' : ''}"><span class="ready-dot" aria-hidden="true">${svg('check')}</span><span>${l}</span><span class="sr-only" data-ready-sr>${stepDone[k] ? ', done' : ', to do'}</span></li>`).join('')}</ol>`}
         <div class="stmt">
           <p class="stmt-title"><span class="stmt-label">${S.placed ? 'On your statement' : 'Will appear as'}</span><span class="stmt-when">${st.title}</span></p>
           <div class="stmt-row">
@@ -1116,6 +1118,12 @@
       </form>`;
 
     const dialog = S.dialog ? dialogHtml(D) : '';
+    // Phone: the total and Pay stay under the thumb while the form scrolls; the bar steps aside when the real Pay button is on screen.
+    const paybar = S.cfg.page === 'ready' && !S.placed && S.pay !== 'paypal' ? `
+      <div class="paybar" aria-hidden="true">
+        <span class="paybar-sum"><span class="paybar-label">${D.known ? 'Total due' : 'Total so far'}</span><span class="paybar-total num" data-total>${m(D.total)}</span></span>
+        <button class="pay paybar-pay" type="button" data-act="paybar" tabindex="-1">${svg('lock')}<span>${S.pay === 'klarna' ? 'Continue' : 'Pay'}</span></button>
+      </div>` : '';
 
     app.innerHTML = `
     ${devPanel()}
@@ -1150,6 +1158,7 @@
         <p class="powered">Card and bank details are handled by ${M.platform}, ${M.name}’s payment provider</p>
       </footer>
     </div>
+    ${paybar}
     ${dialog}`;
 
     // While a payment is in flight the order can't change under it: the steps and the promo field rest until it settles.
@@ -1163,7 +1172,7 @@
     [...valid].forEach(id => { const el = document.getElementById(id); if (el && !S.errors[id] && !problem(el)) setValid(id, true, true); });
     { const otp = document.getElementById('tds-code'); if (otp) syncOtp(otp, false); }
     { const b = $('#err-sum'); if (b) { const h = errSumHtml(); b.innerHTML = h; b.hidden = !h; } }
-    syncSections();
+    syncSections(); requestAnimationFrame(() => syncPaybar());
     if (S.lastTotal !== null && S.lastTotal !== D.total && !S.placed) announce(`Total updated to ${m(D.total)}`);
     S.lastTotal = D.total;
     S.known = D.known;
@@ -1417,6 +1426,16 @@
       if (!done && state) state.remove();
       if (turned) { pop(no); drawCheck(no.querySelector('.ic'), { delay: 100 }); anim(box.querySelector('.sec-state'), [{ opacity: 0 }, { opacity: 1 }], { duration: T.base, delay: 120, fill: 'backwards' }); }
     });
+    // payment is ready when the chosen method has what it needs
+    const payDone = [...document.querySelectorAll('.pay-sec input[required]')].every(el => !problem(el)) && !(S.pay === 'bank' && !S.bank.linked && !S.bank.manual);
+    stepDone['s-pay'] = payDone;
+    // the total column keeps the same three steps, so the buyer sees what's left next to what they'll pay
+    READY.forEach(([k], i) => {
+      const li = document.querySelector(`[data-ready="${k}"]`); if (!li) return;
+      const was = li.classList.contains('is-done'), done = !!stepDone[k];
+      li.classList.toggle('is-done', done); li.querySelector('[data-ready-sr]').textContent = done ? ', done' : ', to do';
+      if (done && !was) { const d = li.querySelector('.ready-dot'); pop(d); drawCheck(d.querySelector('.ic'), { delay: 80 + i * 60 }); }
+    });
     // the moment the last step completes, the pay button catches the light once: ready
     const now = Object.values(stepDone).every(Boolean);
     if (now && allDone === false) { const p = $('.pay:not(.is-success)'); if (p && !RM.matches) p.animate([{ transform: 'translateX(-100%)' }, { transform: 'translateX(100%)' }], { duration: 900, delay: 200, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::after' }); }
@@ -1615,6 +1634,11 @@
     };
     g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
   });
+  // the phone pay bar hides while the real Pay button is in view, so there is never two
+  let payRaf = 0;
+  const syncPaybar = () => { payRaf = 0; const p = $('#checkout .pay'); const r = p && p.getBoundingClientRect(); document.body.classList.toggle('pay-in-view', !r || (r.top < innerHeight && r.bottom > 0)); };
+  addEventListener('scroll', () => { if (!payRaf) payRaf = requestAnimationFrame(syncPaybar); }, { passive: true });
+  addEventListener('resize', () => { if (!payRaf) payRaf = requestAnimationFrame(syncPaybar); });
   let drag = null;
   app.addEventListener('pointerdown', e => {
     const d = e.target.closest('.dialog');
@@ -1766,6 +1790,7 @@
         else render(S.opener || '.pay');
         break;
       }
+      case 'paybar': { const f = $('#checkout'); if (f) f.requestSubmit(); break; }
       case 'dlg-approve': { const d = S.dialog; processWith(d.type === 'klarna' ? 'klarna' : d.id); break; }
       case 'dlg-3ds': {
         const el = document.getElementById('tds-code'), p = problem(el);

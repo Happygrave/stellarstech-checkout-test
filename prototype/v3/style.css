@@ -901,3 +901,46 @@ html.vt-reveal::view-transition-new(root) { animation: vt-reveal 560ms cubic-bez
 .ds-chips { padding: var(--s-0-5); gap: var(--s-0-5); background: var(--panel-well); border-radius: var(--r-element); }
 .ds-chips button { background: none; border-radius: var(--r-inner); }
 .ds-move button:disabled { visibility: hidden; }
+
+/* ---- v3.4 direction: the money column carries the progress ---- */
+/* No step rail: sections are plain titled groups; what's left to do lives next to the total */
+.sec-no, .sec:not(.pay-sec)::after { display: none; }
+.sec-head { grid-template-columns: minmax(0, 1fr) auto; }
+.sec-body { margin-left: 0; }
+.sec-blank { margin-left: 0; }
+
+.ready { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--ink-line); color: var(--ink-muted); font-weight: var(--w-label); }
+.ready li { display: flex; align-items: center; gap: var(--s-2); }
+.ready-dot { width: 20px; height: 20px; border-radius: var(--r-full); border: 1.5px solid var(--ink-muted); display: grid; place-items: center; color: transparent; transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease; }
+.ready-dot .ic { width: 12px; height: 12px; stroke-width: 2.6; }
+.ready li.is-done { color: var(--ink-text); }
+.ready li.is-done .ready-dot { border-color: transparent; background: color-mix(in oklab, var(--positive) 55%, white); color: var(--ink); }
+
+/* The total is the page's largest type */
+@media (min-width: 1000px) { .due:not(.due-m) .total-value { font-size: 44px; line-height: 48px; letter-spacing: -0.04em; } }
+
+/* One icon language in "When you pay": outlined circles, the same stroke; a passed check fills in */
+.checks .dot { background: transparent; border: 1.5px solid var(--edge); color: var(--muted); }
+.checks .dot .ic { stroke-width: 1.75; }
+.checks .is-done .dot, .checks .dot-ok { border-color: transparent; background: var(--positive-tint); color: var(--positive); }
+.checks .dot-bad { border-color: transparent; }
+
+/* Two type roles plus one monospace for identifiers */
+.ds-guard b { font-family: var(--font-id); }
+.otp-cell { font-family: var(--font-id); }
+
+/* Phone pay bar */
+.paybar { display: none; }
+@media (max-width: 599px) {
+  body:not(.no-chrome) .paybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
+    padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom)); background: color-mix(in oklab, var(--sheet) 94%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--line); transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out); }
+  body.pay-in-view .paybar, body.is-paying .paybar, body:has(.dialog) .paybar, body.dev-open .paybar { transform: translateY(110%); opacity: 0; pointer-events: none; }
+  body:not(.no-chrome) .co { padding-bottom: 88px; }
+  .paybar-sum { display: flex; flex-direction: column; min-width: 0; }
+  .paybar-label { color: var(--muted); font-size: var(--fs-sup); line-height: var(--lh-sup); }
+  .paybar-total { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: var(--w-total); letter-spacing: -0.02em; }
+  .paybar .paybar-pay { width: auto; margin: 0; height: 48px; padding: 0 var(--s-6); flex: none; }
+}
+@media (prefers-reduced-motion: reduce) { .paybar { transition: opacity 150ms ease; } }
+@media (prefers-reduced-transparency: reduce) { .paybar { background: var(--sheet); backdrop-filter: none; } }
